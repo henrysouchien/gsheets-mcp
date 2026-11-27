@@ -1,0 +1,5029 @@
+{
+  "calls": {
+    "account_field": {
+      "is_error": true,
+      "structured": {
+        "error": {
+          "code": "invalid_arguments",
+          "incident_id": null,
+          "message": "Arguments do not match the tool contract.",
+          "outcome": {
+            "mutation_may_have_occurred": false,
+            "phase": "validation",
+            "state": "not_started"
+          },
+          "recovery": null,
+          "retry": {
+            "action": "correct_arguments",
+            "automatic": false,
+            "retry_after_seconds": null,
+            "safe": true
+          },
+          "validation": {
+            "allowed_fields": [
+              "spreadsheet"
+            ],
+            "example_arguments": {
+              "spreadsheet": "1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789"
+            },
+            "issues": [
+              {
+                "code": "unknown_field",
+                "message": "Remove this field.",
+                "path": "account"
+              }
+            ],
+            "required_fields": [
+              "spreadsheet"
+            ]
+          }
+        },
+        "operation": "gsheets_list_tabs",
+        "status": "error"
+      },
+      "text": [
+        "{\"error\":{\"code\":\"invalid_arguments\",\"incident_id\":null,\"message\":\"Arguments do not match the tool contract.\",\"outcome\":{\"mutation_may_have_occurred\":false,\"phase\":\"validation\",\"state\":\"not_started\"},\"recovery\":null,\"retry\":{\"action\":\"correct_arguments\",\"automatic\":false,\"retry_after_seconds\":null,\"safe\":true},\"validation\":{\"allowed_fields\":[\"spreadsheet\"],\"example_arguments\":{\"spreadsheet\":\"1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789\"},\"issues\":[{\"code\":\"unknown_field\",\"message\":\"Remove this field.\",\"path\":\"account\"}],\"required_fields\":[\"spreadsheet\"]}},\"operation\":\"gsheets_list_tabs\",\"status\":\"error\"}"
+      ]
+    },
+    "bad_range_read": {
+      "is_error": true,
+      "structured": {
+        "error": {
+          "code": "google_api_error",
+          "incident_id": null,
+          "message": "Google Sheets could not complete the request.",
+          "outcome": {
+            "mutation_may_have_occurred": false,
+            "phase": "google_request",
+            "state": "unchanged"
+          },
+          "recovery": null,
+          "retry": {
+            "action": "retry_after_inspection",
+            "automatic": false,
+            "retry_after_seconds": null,
+            "safe": true
+          },
+          "validation": null
+        },
+        "operation": "gsheets_read_range",
+        "status": "error"
+      },
+      "text": [
+        "{\"error\":{\"code\":\"google_api_error\",\"incident_id\":null,\"message\":\"Google Sheets could not complete the request.\",\"outcome\":{\"mutation_may_have_occurred\":false,\"phase\":\"google_request\",\"state\":\"unchanged\"},\"recovery\":null,\"retry\":{\"action\":\"retry_after_inspection\",\"automatic\":false,\"retry_after_seconds\":null,\"safe\":true},\"validation\":null},\"operation\":\"gsheets_read_range\",\"status\":\"error\"}"
+      ]
+    },
+    "bad_range_recalculate": {
+      "is_error": true,
+      "structured": {
+        "error": {
+          "code": "recalculation_read_failed",
+          "incident_id": null,
+          "message": "The formula range could not be read before recalculation.",
+          "outcome": {
+            "mutation_may_have_occurred": false,
+            "phase": "read_formulas",
+            "state": "not_started"
+          },
+          "recovery": null,
+          "retry": {
+            "action": "retry_read",
+            "automatic": false,
+            "retry_after_seconds": null,
+            "safe": true
+          },
+          "validation": null
+        },
+        "operation": "gsheets_recalculate_range",
+        "status": "error"
+      },
+      "text": [
+        "{\"error\":{\"code\":\"recalculation_read_failed\",\"incident_id\":null,\"message\":\"The formula range could not be read before recalculation.\",\"outcome\":{\"mutation_may_have_occurred\":false,\"phase\":\"read_formulas\",\"state\":\"not_started\"},\"recovery\":null,\"retry\":{\"action\":\"retry_read\",\"automatic\":false,\"retry_after_seconds\":null,\"safe\":true},\"validation\":null},\"operation\":\"gsheets_recalculate_range\",\"status\":\"error\"}"
+      ]
+    },
+    "bad_range_write": {
+      "is_error": true,
+      "structured": {
+        "error": {
+          "code": "google_request_rejected",
+          "incident_id": null,
+          "message": "Google Sheets rejected the operation without applying it.",
+          "outcome": {
+            "mutation_may_have_occurred": false,
+            "phase": "write_range",
+            "state": "unchanged"
+          },
+          "recovery": null,
+          "retry": {
+            "action": "correct_request",
+            "automatic": false,
+            "retry_after_seconds": null,
+            "safe": true
+          },
+          "validation": null
+        },
+        "operation": "gsheets_write_range",
+        "status": "error"
+      },
+      "text": [
+        "{\"error\":{\"code\":\"google_request_rejected\",\"incident_id\":null,\"message\":\"Google Sheets rejected the operation without applying it.\",\"outcome\":{\"mutation_may_have_occurred\":false,\"phase\":\"write_range\",\"state\":\"unchanged\"},\"recovery\":null,\"retry\":{\"action\":\"correct_request\",\"automatic\":false,\"retry_after_seconds\":null,\"safe\":true},\"validation\":null},\"operation\":\"gsheets_write_range\",\"status\":\"error\"}"
+      ]
+    },
+    "bare_link": {
+      "is_error": true,
+      "structured": {
+        "error": {
+          "code": "invalid_spreadsheet_reference",
+          "incident_id": null,
+          "message": "Provide a Google Sheets spreadsheet ID or a strict docs.google.com Sheets URL; titles are not accepted.",
+          "outcome": {
+            "mutation_may_have_occurred": false,
+            "phase": "reference_validation",
+            "state": "not_started"
+          },
+          "recovery": null,
+          "retry": {
+            "action": "correct_arguments",
+            "automatic": false,
+            "retry_after_seconds": null,
+            "safe": true
+          },
+          "validation": null
+        },
+        "operation": "gsheets_list_tabs",
+        "status": "error"
+      },
+      "text": [
+        "{\"error\":{\"code\":\"invalid_spreadsheet_reference\",\"incident_id\":null,\"message\":\"Provide a Google Sheets spreadsheet ID or a strict docs.google.com Sheets URL; titles are not accepted.\",\"outcome\":{\"mutation_may_have_occurred\":false,\"phase\":\"reference_validation\",\"state\":\"not_started\"},\"recovery\":null,\"retry\":{\"action\":\"correct_arguments\",\"automatic\":false,\"retry_after_seconds\":null,\"safe\":true},\"validation\":null},\"operation\":\"gsheets_list_tabs\",\"status\":\"error\"}"
+      ]
+    },
+    "blank_title": {
+      "is_error": true,
+      "structured": {
+        "error": {
+          "code": "invalid_arguments",
+          "incident_id": null,
+          "message": "Arguments do not match the tool contract.",
+          "outcome": {
+            "mutation_may_have_occurred": false,
+            "phase": "validation",
+            "state": "not_started"
+          },
+          "recovery": null,
+          "retry": {
+            "action": "correct_arguments",
+            "automatic": false,
+            "retry_after_seconds": null,
+            "safe": true
+          },
+          "validation": {
+            "allowed_fields": [
+              "title"
+            ],
+            "example_arguments": {
+              "title": "[hank] Operating Comps - 2026-07-14"
+            },
+            "issues": [
+              {
+                "code": "invalid_value",
+                "message": "Use a value allowed by the tool schema.",
+                "path": "title"
+              }
+            ],
+            "required_fields": [
+              "title"
+            ]
+          }
+        },
+        "operation": "gsheets_create_spreadsheet",
+        "status": "error"
+      },
+      "text": [
+        "{\"error\":{\"code\":\"invalid_arguments\",\"incident_id\":null,\"message\":\"Arguments do not match the tool contract.\",\"outcome\":{\"mutation_may_have_occurred\":false,\"phase\":\"validation\",\"state\":\"not_started\"},\"recovery\":null,\"retry\":{\"action\":\"correct_arguments\",\"automatic\":false,\"retry_after_seconds\":null,\"safe\":true},\"validation\":{\"allowed_fields\":[\"title\"],\"example_arguments\":{\"title\":\"[hank] Operating Comps - 2026-07-14\"},\"issues\":[{\"code\":\"invalid_value\",\"message\":\"Use a value allowed by the tool schema.\",\"path\":\"title\"}],\"required_fields\":[\"title\"]}},\"operation\":\"gsheets_create_spreadsheet\",\"status\":\"error\"}"
+      ]
+    },
+    "docs_link": {
+      "is_error": true,
+      "structured": {
+        "error": {
+          "code": "invalid_spreadsheet_reference",
+          "incident_id": null,
+          "message": "Provide a Google Sheets spreadsheet ID or a strict docs.google.com Sheets URL.",
+          "outcome": {
+            "mutation_may_have_occurred": false,
+            "phase": "reference_validation",
+            "state": "not_started"
+          },
+          "recovery": null,
+          "retry": {
+            "action": "correct_arguments",
+            "automatic": false,
+            "retry_after_seconds": null,
+            "safe": true
+          },
+          "validation": null
+        },
+        "operation": "gsheets_list_tabs",
+        "status": "error"
+      },
+      "text": [
+        "{\"error\":{\"code\":\"invalid_spreadsheet_reference\",\"incident_id\":null,\"message\":\"Provide a Google Sheets spreadsheet ID or a strict docs.google.com Sheets URL.\",\"outcome\":{\"mutation_may_have_occurred\":false,\"phase\":\"reference_validation\",\"state\":\"not_started\"},\"recovery\":null,\"retry\":{\"action\":\"correct_arguments\",\"automatic\":false,\"retry_after_seconds\":null,\"safe\":true},\"validation\":null},\"operation\":\"gsheets_list_tabs\",\"status\":\"error\"}"
+      ]
+    },
+    "drive_link": {
+      "is_error": true,
+      "structured": {
+        "error": {
+          "code": "invalid_spreadsheet_reference",
+          "incident_id": null,
+          "message": "Provide a Google Sheets spreadsheet ID or a strict docs.google.com Sheets URL.",
+          "outcome": {
+            "mutation_may_have_occurred": false,
+            "phase": "reference_validation",
+            "state": "not_started"
+          },
+          "recovery": null,
+          "retry": {
+            "action": "correct_arguments",
+            "automatic": false,
+            "retry_after_seconds": null,
+            "safe": true
+          },
+          "validation": null
+        },
+        "operation": "gsheets_list_tabs",
+        "status": "error"
+      },
+      "text": [
+        "{\"error\":{\"code\":\"invalid_spreadsheet_reference\",\"incident_id\":null,\"message\":\"Provide a Google Sheets spreadsheet ID or a strict docs.google.com Sheets URL.\",\"outcome\":{\"mutation_may_have_occurred\":false,\"phase\":\"reference_validation\",\"state\":\"not_started\"},\"recovery\":null,\"retry\":{\"action\":\"correct_arguments\",\"automatic\":false,\"retry_after_seconds\":null,\"safe\":true},\"validation\":null},\"operation\":\"gsheets_list_tabs\",\"status\":\"error\"}"
+      ]
+    },
+    "dry_run": {
+      "is_error": true,
+      "structured": {
+        "error": {
+          "code": "invalid_arguments",
+          "incident_id": null,
+          "message": "Arguments do not match the tool contract.",
+          "outcome": {
+            "mutation_may_have_occurred": false,
+            "phase": "validation",
+            "state": "not_started"
+          },
+          "recovery": null,
+          "retry": {
+            "action": "correct_arguments",
+            "automatic": false,
+            "retry_after_seconds": null,
+            "safe": true
+          },
+          "validation": {
+            "allowed_fields": [
+              "spreadsheet",
+              "range",
+              "values"
+            ],
+            "example_arguments": {
+              "range": "Sheet1!A1:B2",
+              "spreadsheet": "1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789",
+              "values": [
+                [
+                  "Ticker",
+                  "PCTY"
+                ],
+                [
+                  "Revenue",
+                  100.0
+                ]
+              ]
+            },
+            "issues": [
+              {
+                "code": "unknown_field",
+                "message": "Remove this field.",
+                "path": "dry_run"
+              }
+            ],
+            "required_fields": [
+              "spreadsheet",
+              "range",
+              "values"
+            ]
+          }
+        },
+        "operation": "gsheets_write_range",
+        "status": "error"
+      },
+      "text": [
+        "{\"error\":{\"code\":\"invalid_arguments\",\"incident_id\":null,\"message\":\"Arguments do not match the tool contract.\",\"outcome\":{\"mutation_may_have_occurred\":false,\"phase\":\"validation\",\"state\":\"not_started\"},\"recovery\":null,\"retry\":{\"action\":\"correct_arguments\",\"automatic\":false,\"retry_after_seconds\":null,\"safe\":true},\"validation\":{\"allowed_fields\":[\"spreadsheet\",\"range\",\"values\"],\"example_arguments\":{\"range\":\"Sheet1!A1:B2\",\"spreadsheet\":\"1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789\",\"values\":[[\"Ticker\",\"PCTY\"],[\"Revenue\",100.0]]},\"issues\":[{\"code\":\"unknown_field\",\"message\":\"Remove this field.\",\"path\":\"dry_run\"}],\"required_fields\":[\"spreadsheet\",\"range\",\"values\"]}},\"operation\":\"gsheets_write_range\",\"status\":\"error\"}"
+      ]
+    },
+    "duplicate_tabs": {
+      "is_error": true,
+      "structured": {
+        "error": {
+          "code": "invalid_arguments",
+          "incident_id": null,
+          "message": "Arguments do not match the tool contract.",
+          "outcome": {
+            "mutation_may_have_occurred": false,
+            "phase": "validation",
+            "state": "not_started"
+          },
+          "recovery": null,
+          "retry": {
+            "action": "correct_arguments",
+            "automatic": false,
+            "retry_after_seconds": null,
+            "safe": true
+          },
+          "validation": {
+            "allowed_fields": [
+              "spreadsheet",
+              "title",
+              "tabs"
+            ],
+            "example_arguments": {
+              "spreadsheet": "1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789",
+              "tabs": [
+                "Assumptions",
+                "Comps"
+              ],
+              "title": "[hank] Working Copy - 2026-07-14"
+            },
+            "issues": [
+              {
+                "code": "invalid_value",
+                "message": "Use a value allowed by the tool schema.",
+                "path": "tabs"
+              }
+            ],
+            "required_fields": [
+              "spreadsheet",
+              "title"
+            ]
+          }
+        },
+        "operation": "gsheets_copy_spreadsheet",
+        "status": "error"
+      },
+      "text": [
+        "{\"error\":{\"code\":\"invalid_arguments\",\"incident_id\":null,\"message\":\"Arguments do not match the tool contract.\",\"outcome\":{\"mutation_may_have_occurred\":false,\"phase\":\"validation\",\"state\":\"not_started\"},\"recovery\":null,\"retry\":{\"action\":\"correct_arguments\",\"automatic\":false,\"retry_after_seconds\":null,\"safe\":true},\"validation\":{\"allowed_fields\":[\"spreadsheet\",\"title\",\"tabs\"],\"example_arguments\":{\"spreadsheet\":\"1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789\",\"tabs\":[\"Assumptions\",\"Comps\"],\"title\":\"[hank] Working Copy - 2026-07-14\"},\"issues\":[{\"code\":\"invalid_value\",\"message\":\"Use a value allowed by the tool schema.\",\"path\":\"tabs\"}],\"required_fields\":[\"spreadsheet\",\"title\"]}},\"operation\":\"gsheets_copy_spreadsheet\",\"status\":\"error\"}"
+      ]
+    },
+    "enum_value": {
+      "is_error": true,
+      "structured": {
+        "error": {
+          "code": "invalid_arguments",
+          "incident_id": null,
+          "message": "Arguments do not match the tool contract.",
+          "outcome": {
+            "mutation_may_have_occurred": false,
+            "phase": "validation",
+            "state": "not_started"
+          },
+          "recovery": null,
+          "retry": {
+            "action": "correct_arguments",
+            "automatic": false,
+            "retry_after_seconds": null,
+            "safe": true
+          },
+          "validation": {
+            "allowed_fields": [
+              "spreadsheet",
+              "range",
+              "value_render_option",
+              "date_time_render_option"
+            ],
+            "example_arguments": {
+              "date_time_render_option": "FORMATTED_STRING",
+              "range": "Sheet1!A1:D20",
+              "spreadsheet": "1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789",
+              "value_render_option": "FORMATTED_VALUE"
+            },
+            "issues": [
+              {
+                "code": "invalid_value",
+                "message": "Use a value allowed by the tool schema.",
+                "path": "value_render_option"
+              }
+            ],
+            "required_fields": [
+              "spreadsheet",
+              "range"
+            ]
+          }
+        },
+        "operation": "gsheets_read_range",
+        "status": "error"
+      },
+      "text": [
+        "{\"error\":{\"code\":\"invalid_arguments\",\"incident_id\":null,\"message\":\"Arguments do not match the tool contract.\",\"outcome\":{\"mutation_may_have_occurred\":false,\"phase\":\"validation\",\"state\":\"not_started\"},\"recovery\":null,\"retry\":{\"action\":\"correct_arguments\",\"automatic\":false,\"retry_after_seconds\":null,\"safe\":true},\"validation\":{\"allowed_fields\":[\"spreadsheet\",\"range\",\"value_render_option\",\"date_time_render_option\"],\"example_arguments\":{\"date_time_render_option\":\"FORMATTED_STRING\",\"range\":\"Sheet1!A1:D20\",\"spreadsheet\":\"1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789\",\"value_render_option\":\"FORMATTED_VALUE\"},\"issues\":[{\"code\":\"invalid_value\",\"message\":\"Use a value allowed by the tool schema.\",\"path\":\"value_render_option\"}],\"required_fields\":[\"spreadsheet\",\"range\"]}},\"operation\":\"gsheets_read_range\",\"status\":\"error\"}"
+      ]
+    },
+    "limit_bound": {
+      "is_error": true,
+      "structured": {
+        "error": {
+          "code": "capability_unavailable",
+          "incident_id": null,
+          "message": "Spreadsheet title search is unavailable in broker mode; use a spreadsheet ID or URL.",
+          "outcome": {
+            "mutation_may_have_occurred": false,
+            "phase": "capability_check",
+            "state": "not_started"
+          },
+          "recovery": null,
+          "retry": {
+            "action": "use_spreadsheet_id_or_url",
+            "automatic": false,
+            "retry_after_seconds": null,
+            "safe": false
+          },
+          "validation": null
+        },
+        "operation": "gsheets_search_spreadsheets",
+        "status": "error"
+      },
+      "text": [
+        "{\"error\":{\"code\":\"capability_unavailable\",\"incident_id\":null,\"message\":\"Spreadsheet title search is unavailable in broker mode; use a spreadsheet ID or URL.\",\"outcome\":{\"mutation_may_have_occurred\":false,\"phase\":\"capability_check\",\"state\":\"not_started\"},\"recovery\":null,\"retry\":{\"action\":\"use_spreadsheet_id_or_url\",\"automatic\":false,\"retry_after_seconds\":null,\"safe\":false},\"validation\":null},\"operation\":\"gsheets_search_spreadsheets\",\"status\":\"error\"}"
+      ]
+    },
+    "not_found": {
+      "is_error": true,
+      "structured": {
+        "error": {
+          "code": "spreadsheet_not_found",
+          "incident_id": null,
+          "message": "The requested spreadsheet or range was not found.",
+          "outcome": {
+            "mutation_may_have_occurred": false,
+            "phase": "verify_spreadsheet",
+            "state": "not_started"
+          },
+          "recovery": null,
+          "retry": {
+            "action": "verify_spreadsheet_and_range",
+            "automatic": false,
+            "retry_after_seconds": null,
+            "safe": true
+          },
+          "validation": null
+        },
+        "operation": "gsheets_list_tabs",
+        "status": "error"
+      },
+      "text": [
+        "{\"error\":{\"code\":\"spreadsheet_not_found\",\"incident_id\":null,\"message\":\"The requested spreadsheet or range was not found.\",\"outcome\":{\"mutation_may_have_occurred\":false,\"phase\":\"verify_spreadsheet\",\"state\":\"not_started\"},\"recovery\":null,\"retry\":{\"action\":\"verify_spreadsheet_and_range\",\"automatic\":false,\"retry_after_seconds\":null,\"safe\":true},\"validation\":null},\"operation\":\"gsheets_list_tabs\",\"status\":\"error\"}"
+      ]
+    },
+    "search_unavailable": {
+      "is_error": true,
+      "structured": {
+        "error": {
+          "code": "capability_unavailable",
+          "incident_id": null,
+          "message": "Spreadsheet title search is unavailable in broker mode; use a spreadsheet ID or URL.",
+          "outcome": {
+            "mutation_may_have_occurred": false,
+            "phase": "capability_check",
+            "state": "not_started"
+          },
+          "recovery": null,
+          "retry": {
+            "action": "use_spreadsheet_id_or_url",
+            "automatic": false,
+            "retry_after_seconds": null,
+            "safe": false
+          },
+          "validation": null
+        },
+        "operation": "gsheets_search_spreadsheets",
+        "status": "error"
+      },
+      "text": [
+        "{\"error\":{\"code\":\"capability_unavailable\",\"incident_id\":null,\"message\":\"Spreadsheet title search is unavailable in broker mode; use a spreadsheet ID or URL.\",\"outcome\":{\"mutation_may_have_occurred\":false,\"phase\":\"capability_check\",\"state\":\"not_started\"},\"recovery\":null,\"retry\":{\"action\":\"use_spreadsheet_id_or_url\",\"automatic\":false,\"retry_after_seconds\":null,\"safe\":false},\"validation\":null},\"operation\":\"gsheets_search_spreadsheets\",\"status\":\"error\"}"
+      ]
+    },
+    "success_list_tabs": {
+      "is_error": false,
+      "structured": {
+        "operation": "gsheets_list_tabs",
+        "spreadsheet": "1ZyXwVuTsRqPoNmLkJiHgFeDcBa9876543210",
+        "status": "ok",
+        "tabs": [
+          {
+            "column_count": 8,
+            "index": 0,
+            "row_count": 20,
+            "sheet_id": 7,
+            "title": "Comps"
+          }
+        ],
+        "title": "Operating Comps"
+      },
+      "text": [
+        "{\"operation\":\"gsheets_list_tabs\",\"spreadsheet\":\"1ZyXwVuTsRqPoNmLkJiHgFeDcBa9876543210\",\"status\":\"ok\",\"tabs\":[{\"column_count\":8,\"index\":0,\"row_count\":20,\"sheet_id\":7,\"title\":\"Comps\"}],\"title\":\"Operating Comps\"}"
+      ]
+    },
+    "unknown_field": {
+      "is_error": true,
+      "structured": {
+        "error": {
+          "code": "invalid_arguments",
+          "incident_id": null,
+          "message": "Arguments do not match the tool contract.",
+          "outcome": {
+            "mutation_may_have_occurred": false,
+            "phase": "validation",
+            "state": "not_started"
+          },
+          "recovery": null,
+          "retry": {
+            "action": "correct_arguments",
+            "automatic": false,
+            "retry_after_seconds": null,
+            "safe": true
+          },
+          "validation": {
+            "allowed_fields": [
+              "spreadsheet"
+            ],
+            "example_arguments": {
+              "spreadsheet": "1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789"
+            },
+            "issues": [
+              {
+                "code": "required_field",
+                "message": "Add this required field.",
+                "path": "spreadsheet"
+              },
+              {
+                "code": "unknown_field",
+                "message": "Remove this field.",
+                "path": "spreadsheet_id"
+              }
+            ],
+            "required_fields": [
+              "spreadsheet"
+            ]
+          }
+        },
+        "operation": "gsheets_list_tabs",
+        "status": "error"
+      },
+      "text": [
+        "{\"error\":{\"code\":\"invalid_arguments\",\"incident_id\":null,\"message\":\"Arguments do not match the tool contract.\",\"outcome\":{\"mutation_may_have_occurred\":false,\"phase\":\"validation\",\"state\":\"not_started\"},\"recovery\":null,\"retry\":{\"action\":\"correct_arguments\",\"automatic\":false,\"retry_after_seconds\":null,\"safe\":true},\"validation\":{\"allowed_fields\":[\"spreadsheet\"],\"example_arguments\":{\"spreadsheet\":\"1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789\"},\"issues\":[{\"code\":\"required_field\",\"message\":\"Add this required field.\",\"path\":\"spreadsheet\"},{\"code\":\"unknown_field\",\"message\":\"Remove this field.\",\"path\":\"spreadsheet_id\"}],\"required_fields\":[\"spreadsheet\"]}},\"operation\":\"gsheets_list_tabs\",\"status\":\"error\"}"
+      ]
+    },
+    "unknown_tool_accounts": {
+      "is_error": true,
+      "structured": {
+        "error": {
+          "code": "unknown_tool",
+          "incident_id": null,
+          "message": "Unknown Google Sheets tool. Did you mean gsheets_list_tabs?",
+          "outcome": {
+            "mutation_may_have_occurred": false,
+            "phase": "dispatch",
+            "state": "not_started"
+          },
+          "recovery": null,
+          "retry": {
+            "action": "choose_advertised_tool",
+            "automatic": false,
+            "retry_after_seconds": null,
+            "safe": true
+          },
+          "validation": null
+        },
+        "operation": "gsheets_list_accounts",
+        "status": "error"
+      },
+      "text": [
+        "{\"error\": {\"code\": \"unknown_tool\", \"incident_id\": null, \"message\": \"Unknown Google Sheets tool. Did you mean gsheets_list_tabs?\", \"outcome\": {\"mutation_may_have_occurred\": false, \"phase\": \"dispatch\", \"state\": \"not_started\"}, \"recovery\": null, \"retry\": {\"action\": \"choose_advertised_tool\", \"automatic\": false, \"retry_after_seconds\": null, \"safe\": true}, \"validation\": null}, \"operation\": \"gsheets_list_accounts\", \"status\": \"error\"}"
+      ]
+    },
+    "unknown_tool_search": {
+      "is_error": true,
+      "structured": {
+        "error": {
+          "code": "unknown_tool",
+          "incident_id": null,
+          "message": "Unknown Google Sheets tool. Did you mean gsheets_read_range?",
+          "outcome": {
+            "mutation_may_have_occurred": false,
+            "phase": "dispatch",
+            "state": "not_started"
+          },
+          "recovery": null,
+          "retry": {
+            "action": "choose_advertised_tool",
+            "automatic": false,
+            "retry_after_seconds": null,
+            "safe": true
+          },
+          "validation": null
+        },
+        "operation": "gsheets_search",
+        "status": "error"
+      },
+      "text": [
+        "{\"error\": {\"code\": \"unknown_tool\", \"incident_id\": null, \"message\": \"Unknown Google Sheets tool. Did you mean gsheets_read_range?\", \"outcome\": {\"mutation_may_have_occurred\": false, \"phase\": \"dispatch\", \"state\": \"not_started\"}, \"recovery\": null, \"retry\": {\"action\": \"choose_advertised_tool\", \"automatic\": false, \"retry_after_seconds\": null, \"safe\": true}, \"validation\": null}, \"operation\": \"gsheets_search\", \"status\": \"error\"}"
+      ]
+    },
+    "unknown_tool_values": {
+      "is_error": true,
+      "structured": {
+        "error": {
+          "code": "unknown_tool",
+          "incident_id": null,
+          "message": "Unknown Google Sheets tool. Did you mean gsheets_list_tabs?",
+          "outcome": {
+            "mutation_may_have_occurred": false,
+            "phase": "dispatch",
+            "state": "not_started"
+          },
+          "recovery": null,
+          "retry": {
+            "action": "choose_advertised_tool",
+            "automatic": false,
+            "retry_after_seconds": null,
+            "safe": true
+          },
+          "validation": null
+        },
+        "operation": "gsheets_get_values",
+        "status": "error"
+      },
+      "text": [
+        "{\"error\": {\"code\": \"unknown_tool\", \"incident_id\": null, \"message\": \"Unknown Google Sheets tool. Did you mean gsheets_list_tabs?\", \"outcome\": {\"mutation_may_have_occurred\": false, \"phase\": \"dispatch\", \"state\": \"not_started\"}, \"recovery\": null, \"retry\": {\"action\": \"choose_advertised_tool\", \"automatic\": false, \"retry_after_seconds\": null, \"safe\": true}, \"validation\": null}, \"operation\": \"gsheets_get_values\", \"status\": \"error\"}"
+      ]
+    }
+  },
+  "instructions": "Strict Google Sheets tools. Pass spreadsheet IDs or docs.google.com URLs; use range for A1 notation. Results and errors are direct typed objects.",
+  "tools": [
+    {
+      "_meta": {
+        "gsheets/contractVersion": "1.0",
+        "gsheets/mutationClass": "read"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": true,
+        "title": "List spreadsheet tabs"
+      },
+      "description": "List tab titles and grid dimensions for a spreadsheet URL or ID; titles are not valid spreadsheet references. Use this before gsheets_read_range when the tab is unknown. The returned spreadsheet value is a normalized ID reusable by every sibling tool. Example: {\"spreadsheet\": \"<spreadsheet-id-or-url>\"}.",
+      "execution": null,
+      "icons": null,
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "spreadsheet": {
+            "description": "Google Sheets spreadsheet ID or strict docs.google.com Sheets URL.",
+            "examples": [
+              "1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789"
+            ],
+            "maxLength": 2048,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Spreadsheet",
+            "type": "string"
+          }
+        },
+        "required": [
+          "spreadsheet"
+        ],
+        "title": "ListTabsInput",
+        "type": "object"
+      },
+      "name": "gsheets_list_tabs",
+      "outputSchema": {
+        "$defs": {
+          "CopyProgress": {
+            "additionalProperties": false,
+            "properties": {
+              "active_tab": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Active Tab"
+              },
+              "active_tab_state": {
+                "enum": [
+                  "not_started",
+                  "uncertain",
+                  "confirmed"
+                ],
+                "title": "Active Tab State",
+                "type": "string"
+              },
+              "confirmed_tabs": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Confirmed Tabs",
+                "type": "array"
+              },
+              "destination_spreadsheet": {
+                "title": "Destination Spreadsheet",
+                "type": "string"
+              },
+              "destination_url": {
+                "title": "Destination Url",
+                "type": "string"
+              },
+              "finalization_state": {
+                "enum": [
+                  "not_started",
+                  "uncertain",
+                  "confirmed"
+                ],
+                "title": "Finalization State",
+                "type": "string"
+              },
+              "kind": {
+                "const": "copy_progress",
+                "default": "copy_progress",
+                "title": "Kind",
+                "type": "string"
+              },
+              "remaining_tabs": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Remaining Tabs",
+                "type": "array"
+              }
+            },
+            "required": [
+              "kind",
+              "destination_spreadsheet",
+              "destination_url",
+              "confirmed_tabs",
+              "active_tab",
+              "active_tab_state",
+              "remaining_tabs",
+              "finalization_state"
+            ],
+            "title": "CopyProgress",
+            "type": "object"
+          },
+          "ErrorDetail_ListTabsInput_": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "title": "Code",
+                "type": "string"
+              },
+              "incident_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Incident Id"
+              },
+              "message": {
+                "title": "Message",
+                "type": "string"
+              },
+              "outcome": {
+                "$ref": "#/$defs/OperationOutcome"
+              },
+              "recovery": {
+                "anyOf": [
+                  {
+                    "discriminator": {
+                      "mapping": {
+                        "copy_progress": "#/$defs/CopyProgress",
+                        "range_state": "#/$defs/RangeRecovery"
+                      },
+                      "propertyName": "kind"
+                    },
+                    "oneOf": [
+                      {
+                        "$ref": "#/$defs/CopyProgress"
+                      },
+                      {
+                        "$ref": "#/$defs/RangeRecovery"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Recovery"
+              },
+              "retry": {
+                "$ref": "#/$defs/RetryInstruction"
+              },
+              "validation": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/ValidationDetails_ListTabsInput_"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "outcome",
+              "retry",
+              "validation",
+              "recovery",
+              "incident_id"
+            ],
+            "title": "ErrorDetail[ListTabsInput]",
+            "type": "object"
+          },
+          "ListTabsError": {
+            "additionalProperties": false,
+            "properties": {
+              "error": {
+                "$ref": "#/$defs/ErrorDetail_ListTabsInput_"
+              },
+              "operation": {
+                "const": "gsheets_list_tabs",
+                "default": "gsheets_list_tabs",
+                "title": "Operation",
+                "type": "string"
+              },
+              "status": {
+                "const": "error",
+                "default": "error",
+                "title": "Status",
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "operation",
+              "error"
+            ],
+            "title": "ListTabsError",
+            "type": "object"
+          },
+          "ListTabsInput": {
+            "additionalProperties": false,
+            "properties": {
+              "spreadsheet": {
+                "description": "Google Sheets spreadsheet ID or strict docs.google.com Sheets URL.",
+                "examples": [
+                  "1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789"
+                ],
+                "maxLength": 2048,
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Spreadsheet",
+                "type": "string"
+              }
+            },
+            "required": [
+              "spreadsheet"
+            ],
+            "title": "ListTabsInput",
+            "type": "object"
+          },
+          "ListTabsSuccess": {
+            "additionalProperties": false,
+            "properties": {
+              "operation": {
+                "const": "gsheets_list_tabs",
+                "default": "gsheets_list_tabs",
+                "title": "Operation",
+                "type": "string"
+              },
+              "spreadsheet": {
+                "title": "Spreadsheet",
+                "type": "string"
+              },
+              "status": {
+                "const": "ok",
+                "default": "ok",
+                "title": "Status",
+                "type": "string"
+              },
+              "tabs": {
+                "items": {
+                  "$ref": "#/$defs/Tab"
+                },
+                "title": "Tabs",
+                "type": "array"
+              },
+              "title": {
+                "title": "Title",
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "operation",
+              "spreadsheet",
+              "title",
+              "tabs"
+            ],
+            "title": "ListTabsSuccess",
+            "type": "object"
+          },
+          "OperationOutcome": {
+            "additionalProperties": false,
+            "properties": {
+              "mutation_may_have_occurred": {
+                "title": "Mutation May Have Occurred",
+                "type": "boolean"
+              },
+              "phase": {
+                "title": "Phase",
+                "type": "string"
+              },
+              "state": {
+                "enum": [
+                  "not_started",
+                  "unchanged",
+                  "uncertain",
+                  "partial",
+                  "restored"
+                ],
+                "title": "State",
+                "type": "string"
+              }
+            },
+            "required": [
+              "state",
+              "phase",
+              "mutation_may_have_occurred"
+            ],
+            "title": "OperationOutcome",
+            "type": "object"
+          },
+          "RangeRecovery": {
+            "additionalProperties": false,
+            "properties": {
+              "compensation_attempted": {
+                "title": "Compensation Attempted",
+                "type": "boolean"
+              },
+              "compensation_verified": {
+                "title": "Compensation Verified",
+                "type": "boolean"
+              },
+              "formula_cell_count": {
+                "title": "Formula Cell Count",
+                "type": "integer"
+              },
+              "kind": {
+                "const": "range_state",
+                "default": "range_state",
+                "title": "Kind",
+                "type": "string"
+              },
+              "range": {
+                "title": "Range",
+                "type": "string"
+              },
+              "spreadsheet": {
+                "title": "Spreadsheet",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "spreadsheet",
+              "range",
+              "formula_cell_count",
+              "compensation_attempted",
+              "compensation_verified"
+            ],
+            "title": "RangeRecovery",
+            "type": "object"
+          },
+          "RetryInstruction": {
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "title": "Action",
+                "type": "string"
+              },
+              "automatic": {
+                "title": "Automatic",
+                "type": "boolean"
+              },
+              "retry_after_seconds": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Retry After Seconds"
+              },
+              "safe": {
+                "title": "Safe",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "safe",
+              "automatic",
+              "action",
+              "retry_after_seconds"
+            ],
+            "title": "RetryInstruction",
+            "type": "object"
+          },
+          "Tab": {
+            "additionalProperties": false,
+            "properties": {
+              "column_count": {
+                "title": "Column Count",
+                "type": "integer"
+              },
+              "index": {
+                "title": "Index",
+                "type": "integer"
+              },
+              "row_count": {
+                "title": "Row Count",
+                "type": "integer"
+              },
+              "sheet_id": {
+                "title": "Sheet Id",
+                "type": "integer"
+              },
+              "title": {
+                "title": "Title",
+                "type": "string"
+              }
+            },
+            "required": [
+              "sheet_id",
+              "title",
+              "index",
+              "row_count",
+              "column_count"
+            ],
+            "title": "Tab",
+            "type": "object"
+          },
+          "ValidationDetails_ListTabsInput_": {
+            "additionalProperties": false,
+            "properties": {
+              "allowed_fields": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Allowed Fields",
+                "type": "array"
+              },
+              "example_arguments": {
+                "$ref": "#/$defs/ListTabsInput"
+              },
+              "issues": {
+                "items": {
+                  "$ref": "#/$defs/ValidationIssue"
+                },
+                "title": "Issues",
+                "type": "array"
+              },
+              "required_fields": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Required Fields",
+                "type": "array"
+              }
+            },
+            "required": [
+              "issues",
+              "allowed_fields",
+              "required_fields",
+              "example_arguments"
+            ],
+            "title": "ValidationDetails[ListTabsInput]",
+            "type": "object"
+          },
+          "ValidationIssue": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "enum": [
+                  "unknown_field",
+                  "required_field",
+                  "invalid_type",
+                  "invalid_value"
+                ],
+                "title": "Code",
+                "type": "string"
+              },
+              "message": {
+                "title": "Message",
+                "type": "string"
+              },
+              "path": {
+                "title": "Path",
+                "type": "string"
+              }
+            },
+            "required": [
+              "path",
+              "code",
+              "message"
+            ],
+            "title": "ValidationIssue",
+            "type": "object"
+          }
+        },
+        "discriminator": {
+          "mapping": {
+            "error": "#/$defs/ListTabsError",
+            "ok": "#/$defs/ListTabsSuccess"
+          },
+          "propertyName": "status"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/ListTabsSuccess"
+          },
+          {
+            "$ref": "#/$defs/ListTabsError"
+          }
+        ],
+        "type": "object"
+      },
+      "title": "List spreadsheet tabs"
+    },
+    {
+      "_meta": {
+        "gsheets/contractVersion": "1.0",
+        "gsheets/mutationClass": "read"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": true,
+        "title": "Read a spreadsheet range"
+      },
+      "description": "Read an A1 range from a spreadsheet URL or ID. Use gsheets_list_tabs first when the tab is unknown; pass the tab inside range, not as sheet_name. FORMULA returns formula text; formatted and unformatted modes return rendered values. Use gsheets_write_range or gsheets_append_rows to mutate. Example: {\"spreadsheet\": \"<spreadsheet-id-or-url>\", \"range\": \"Sheet1!A1:D20\"}.",
+      "execution": null,
+      "icons": null,
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "date_time_render_option": {
+            "default": "FORMATTED_STRING",
+            "description": "How dates, times, and durations are rendered.",
+            "enum": [
+              "FORMATTED_STRING",
+              "SERIAL_NUMBER"
+            ],
+            "title": "Date Time Render Option",
+            "type": "string"
+          },
+          "range": {
+            "description": "A1 notation including the tab when ambiguity is possible.",
+            "examples": [
+              "Sheet1!A1:D20"
+            ],
+            "maxLength": 1024,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Range",
+            "type": "string"
+          },
+          "spreadsheet": {
+            "description": "Google Sheets spreadsheet ID or strict docs.google.com Sheets URL.",
+            "examples": [
+              "1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789"
+            ],
+            "maxLength": 2048,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Spreadsheet",
+            "type": "string"
+          },
+          "value_render_option": {
+            "default": "FORMATTED_VALUE",
+            "description": "How the Sheets API renders cell values.",
+            "enum": [
+              "FORMATTED_VALUE",
+              "UNFORMATTED_VALUE",
+              "FORMULA"
+            ],
+            "title": "Value Render Option",
+            "type": "string"
+          }
+        },
+        "required": [
+          "spreadsheet",
+          "range"
+        ],
+        "title": "ReadRangeInput",
+        "type": "object"
+      },
+      "name": "gsheets_read_range",
+      "outputSchema": {
+        "$defs": {
+          "CopyProgress": {
+            "additionalProperties": false,
+            "properties": {
+              "active_tab": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Active Tab"
+              },
+              "active_tab_state": {
+                "enum": [
+                  "not_started",
+                  "uncertain",
+                  "confirmed"
+                ],
+                "title": "Active Tab State",
+                "type": "string"
+              },
+              "confirmed_tabs": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Confirmed Tabs",
+                "type": "array"
+              },
+              "destination_spreadsheet": {
+                "title": "Destination Spreadsheet",
+                "type": "string"
+              },
+              "destination_url": {
+                "title": "Destination Url",
+                "type": "string"
+              },
+              "finalization_state": {
+                "enum": [
+                  "not_started",
+                  "uncertain",
+                  "confirmed"
+                ],
+                "title": "Finalization State",
+                "type": "string"
+              },
+              "kind": {
+                "const": "copy_progress",
+                "default": "copy_progress",
+                "title": "Kind",
+                "type": "string"
+              },
+              "remaining_tabs": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Remaining Tabs",
+                "type": "array"
+              }
+            },
+            "required": [
+              "kind",
+              "destination_spreadsheet",
+              "destination_url",
+              "confirmed_tabs",
+              "active_tab",
+              "active_tab_state",
+              "remaining_tabs",
+              "finalization_state"
+            ],
+            "title": "CopyProgress",
+            "type": "object"
+          },
+          "ErrorDetail_ReadRangeInput_": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "title": "Code",
+                "type": "string"
+              },
+              "incident_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Incident Id"
+              },
+              "message": {
+                "title": "Message",
+                "type": "string"
+              },
+              "outcome": {
+                "$ref": "#/$defs/OperationOutcome"
+              },
+              "recovery": {
+                "anyOf": [
+                  {
+                    "discriminator": {
+                      "mapping": {
+                        "copy_progress": "#/$defs/CopyProgress",
+                        "range_state": "#/$defs/RangeRecovery"
+                      },
+                      "propertyName": "kind"
+                    },
+                    "oneOf": [
+                      {
+                        "$ref": "#/$defs/CopyProgress"
+                      },
+                      {
+                        "$ref": "#/$defs/RangeRecovery"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Recovery"
+              },
+              "retry": {
+                "$ref": "#/$defs/RetryInstruction"
+              },
+              "validation": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/ValidationDetails_ReadRangeInput_"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "outcome",
+              "retry",
+              "validation",
+              "recovery",
+              "incident_id"
+            ],
+            "title": "ErrorDetail[ReadRangeInput]",
+            "type": "object"
+          },
+          "OperationOutcome": {
+            "additionalProperties": false,
+            "properties": {
+              "mutation_may_have_occurred": {
+                "title": "Mutation May Have Occurred",
+                "type": "boolean"
+              },
+              "phase": {
+                "title": "Phase",
+                "type": "string"
+              },
+              "state": {
+                "enum": [
+                  "not_started",
+                  "unchanged",
+                  "uncertain",
+                  "partial",
+                  "restored"
+                ],
+                "title": "State",
+                "type": "string"
+              }
+            },
+            "required": [
+              "state",
+              "phase",
+              "mutation_may_have_occurred"
+            ],
+            "title": "OperationOutcome",
+            "type": "object"
+          },
+          "RangeRecovery": {
+            "additionalProperties": false,
+            "properties": {
+              "compensation_attempted": {
+                "title": "Compensation Attempted",
+                "type": "boolean"
+              },
+              "compensation_verified": {
+                "title": "Compensation Verified",
+                "type": "boolean"
+              },
+              "formula_cell_count": {
+                "title": "Formula Cell Count",
+                "type": "integer"
+              },
+              "kind": {
+                "const": "range_state",
+                "default": "range_state",
+                "title": "Kind",
+                "type": "string"
+              },
+              "range": {
+                "title": "Range",
+                "type": "string"
+              },
+              "spreadsheet": {
+                "title": "Spreadsheet",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "spreadsheet",
+              "range",
+              "formula_cell_count",
+              "compensation_attempted",
+              "compensation_verified"
+            ],
+            "title": "RangeRecovery",
+            "type": "object"
+          },
+          "ReadRangeError": {
+            "additionalProperties": false,
+            "properties": {
+              "error": {
+                "$ref": "#/$defs/ErrorDetail_ReadRangeInput_"
+              },
+              "operation": {
+                "const": "gsheets_read_range",
+                "default": "gsheets_read_range",
+                "title": "Operation",
+                "type": "string"
+              },
+              "status": {
+                "const": "error",
+                "default": "error",
+                "title": "Status",
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "operation",
+              "error"
+            ],
+            "title": "ReadRangeError",
+            "type": "object"
+          },
+          "ReadRangeInput": {
+            "additionalProperties": false,
+            "properties": {
+              "date_time_render_option": {
+                "default": "FORMATTED_STRING",
+                "description": "How dates, times, and durations are rendered.",
+                "enum": [
+                  "FORMATTED_STRING",
+                  "SERIAL_NUMBER"
+                ],
+                "title": "Date Time Render Option",
+                "type": "string"
+              },
+              "range": {
+                "description": "A1 notation including the tab when ambiguity is possible.",
+                "examples": [
+                  "Sheet1!A1:D20"
+                ],
+                "maxLength": 1024,
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Range",
+                "type": "string"
+              },
+              "spreadsheet": {
+                "description": "Google Sheets spreadsheet ID or strict docs.google.com Sheets URL.",
+                "examples": [
+                  "1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789"
+                ],
+                "maxLength": 2048,
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Spreadsheet",
+                "type": "string"
+              },
+              "value_render_option": {
+                "default": "FORMATTED_VALUE",
+                "description": "How the Sheets API renders cell values.",
+                "enum": [
+                  "FORMATTED_VALUE",
+                  "UNFORMATTED_VALUE",
+                  "FORMULA"
+                ],
+                "title": "Value Render Option",
+                "type": "string"
+              }
+            },
+            "required": [
+              "spreadsheet",
+              "range",
+              "value_render_option",
+              "date_time_render_option"
+            ],
+            "title": "ReadRangeInput",
+            "type": "object"
+          },
+          "ReadRangeSuccess": {
+            "additionalProperties": false,
+            "properties": {
+              "date_time_render_option": {
+                "enum": [
+                  "FORMATTED_STRING",
+                  "SERIAL_NUMBER"
+                ],
+                "title": "Date Time Render Option",
+                "type": "string"
+              },
+              "operation": {
+                "const": "gsheets_read_range",
+                "default": "gsheets_read_range",
+                "title": "Operation",
+                "type": "string"
+              },
+              "range": {
+                "title": "Range",
+                "type": "string"
+              },
+              "spreadsheet": {
+                "title": "Spreadsheet",
+                "type": "string"
+              },
+              "status": {
+                "const": "ok",
+                "default": "ok",
+                "title": "Status",
+                "type": "string"
+              },
+              "value_render_option": {
+                "enum": [
+                  "FORMATTED_VALUE",
+                  "UNFORMATTED_VALUE",
+                  "FORMULA"
+                ],
+                "title": "Value Render Option",
+                "type": "string"
+              },
+              "values": {
+                "items": {
+                  "items": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "type": "array"
+                },
+                "title": "Values",
+                "type": "array"
+              }
+            },
+            "required": [
+              "status",
+              "operation",
+              "spreadsheet",
+              "range",
+              "value_render_option",
+              "date_time_render_option",
+              "values"
+            ],
+            "title": "ReadRangeSuccess",
+            "type": "object"
+          },
+          "RetryInstruction": {
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "title": "Action",
+                "type": "string"
+              },
+              "automatic": {
+                "title": "Automatic",
+                "type": "boolean"
+              },
+              "retry_after_seconds": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Retry After Seconds"
+              },
+              "safe": {
+                "title": "Safe",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "safe",
+              "automatic",
+              "action",
+              "retry_after_seconds"
+            ],
+            "title": "RetryInstruction",
+            "type": "object"
+          },
+          "ValidationDetails_ReadRangeInput_": {
+            "additionalProperties": false,
+            "properties": {
+              "allowed_fields": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Allowed Fields",
+                "type": "array"
+              },
+              "example_arguments": {
+                "$ref": "#/$defs/ReadRangeInput"
+              },
+              "issues": {
+                "items": {
+                  "$ref": "#/$defs/ValidationIssue"
+                },
+                "title": "Issues",
+                "type": "array"
+              },
+              "required_fields": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Required Fields",
+                "type": "array"
+              }
+            },
+            "required": [
+              "issues",
+              "allowed_fields",
+              "required_fields",
+              "example_arguments"
+            ],
+            "title": "ValidationDetails[ReadRangeInput]",
+            "type": "object"
+          },
+          "ValidationIssue": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "enum": [
+                  "unknown_field",
+                  "required_field",
+                  "invalid_type",
+                  "invalid_value"
+                ],
+                "title": "Code",
+                "type": "string"
+              },
+              "message": {
+                "title": "Message",
+                "type": "string"
+              },
+              "path": {
+                "title": "Path",
+                "type": "string"
+              }
+            },
+            "required": [
+              "path",
+              "code",
+              "message"
+            ],
+            "title": "ValidationIssue",
+            "type": "object"
+          }
+        },
+        "discriminator": {
+          "mapping": {
+            "error": "#/$defs/ReadRangeError",
+            "ok": "#/$defs/ReadRangeSuccess"
+          },
+          "propertyName": "status"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/ReadRangeSuccess"
+          },
+          {
+            "$ref": "#/$defs/ReadRangeError"
+          }
+        ],
+        "type": "object"
+      },
+      "title": "Read a spreadsheet range"
+    },
+    {
+      "_meta": {
+        "gsheets/contractVersion": "1.0",
+        "gsheets/mutationClass": "overwrite"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false,
+        "title": "Write a spreadsheet range"
+      },
+      "description": "Overwrite an A1 range with USER_ENTERED values. This is destructive and approval-gated by the gateway; inspect the target first. A lost transport response has an uncertain outcome and must not be retried blindly. Use gsheets_append_rows to add rows instead; values must be a JSON matrix, not a string. Example: {\"spreadsheet\": \"<id-or-url>\", \"range\": \"Sheet1!A1:B2\", \"values\": [[\"Ticker\", \"PCTY\"]]}.",
+      "execution": null,
+      "icons": null,
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "range": {
+            "description": "A1 notation including the tab when ambiguity is possible.",
+            "examples": [
+              "Sheet1!A1:D20"
+            ],
+            "maxLength": 1024,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Range",
+            "type": "string"
+          },
+          "spreadsheet": {
+            "description": "Google Sheets spreadsheet ID or strict docs.google.com Sheets URL.",
+            "examples": [
+              "1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789"
+            ],
+            "maxLength": 2048,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Spreadsheet",
+            "type": "string"
+          },
+          "values": {
+            "description": "Non-empty two-dimensional row-major cell values.",
+            "examples": [
+              [
+                [
+                  "Ticker",
+                  "PCTY"
+                ],
+                [
+                  "Revenue",
+                  100.0
+                ]
+              ]
+            ],
+            "items": {
+              "description": "One non-empty row of JSON cell values.",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            "minItems": 1,
+            "title": "Values",
+            "type": "array"
+          }
+        },
+        "required": [
+          "spreadsheet",
+          "range",
+          "values"
+        ],
+        "title": "WriteRangeInput",
+        "type": "object"
+      },
+      "name": "gsheets_write_range",
+      "outputSchema": {
+        "$defs": {
+          "CopyProgress": {
+            "additionalProperties": false,
+            "properties": {
+              "active_tab": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Active Tab"
+              },
+              "active_tab_state": {
+                "enum": [
+                  "not_started",
+                  "uncertain",
+                  "confirmed"
+                ],
+                "title": "Active Tab State",
+                "type": "string"
+              },
+              "confirmed_tabs": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Confirmed Tabs",
+                "type": "array"
+              },
+              "destination_spreadsheet": {
+                "title": "Destination Spreadsheet",
+                "type": "string"
+              },
+              "destination_url": {
+                "title": "Destination Url",
+                "type": "string"
+              },
+              "finalization_state": {
+                "enum": [
+                  "not_started",
+                  "uncertain",
+                  "confirmed"
+                ],
+                "title": "Finalization State",
+                "type": "string"
+              },
+              "kind": {
+                "const": "copy_progress",
+                "default": "copy_progress",
+                "title": "Kind",
+                "type": "string"
+              },
+              "remaining_tabs": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Remaining Tabs",
+                "type": "array"
+              }
+            },
+            "required": [
+              "kind",
+              "destination_spreadsheet",
+              "destination_url",
+              "confirmed_tabs",
+              "active_tab",
+              "active_tab_state",
+              "remaining_tabs",
+              "finalization_state"
+            ],
+            "title": "CopyProgress",
+            "type": "object"
+          },
+          "ErrorDetail_WriteRangeInput_": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "title": "Code",
+                "type": "string"
+              },
+              "incident_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Incident Id"
+              },
+              "message": {
+                "title": "Message",
+                "type": "string"
+              },
+              "outcome": {
+                "$ref": "#/$defs/OperationOutcome"
+              },
+              "recovery": {
+                "anyOf": [
+                  {
+                    "discriminator": {
+                      "mapping": {
+                        "copy_progress": "#/$defs/CopyProgress",
+                        "range_state": "#/$defs/RangeRecovery"
+                      },
+                      "propertyName": "kind"
+                    },
+                    "oneOf": [
+                      {
+                        "$ref": "#/$defs/CopyProgress"
+                      },
+                      {
+                        "$ref": "#/$defs/RangeRecovery"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Recovery"
+              },
+              "retry": {
+                "$ref": "#/$defs/RetryInstruction"
+              },
+              "validation": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/ValidationDetails_WriteRangeInput_"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "outcome",
+              "retry",
+              "validation",
+              "recovery",
+              "incident_id"
+            ],
+            "title": "ErrorDetail[WriteRangeInput]",
+            "type": "object"
+          },
+          "OperationOutcome": {
+            "additionalProperties": false,
+            "properties": {
+              "mutation_may_have_occurred": {
+                "title": "Mutation May Have Occurred",
+                "type": "boolean"
+              },
+              "phase": {
+                "title": "Phase",
+                "type": "string"
+              },
+              "state": {
+                "enum": [
+                  "not_started",
+                  "unchanged",
+                  "uncertain",
+                  "partial",
+                  "restored"
+                ],
+                "title": "State",
+                "type": "string"
+              }
+            },
+            "required": [
+              "state",
+              "phase",
+              "mutation_may_have_occurred"
+            ],
+            "title": "OperationOutcome",
+            "type": "object"
+          },
+          "RangeRecovery": {
+            "additionalProperties": false,
+            "properties": {
+              "compensation_attempted": {
+                "title": "Compensation Attempted",
+                "type": "boolean"
+              },
+              "compensation_verified": {
+                "title": "Compensation Verified",
+                "type": "boolean"
+              },
+              "formula_cell_count": {
+                "title": "Formula Cell Count",
+                "type": "integer"
+              },
+              "kind": {
+                "const": "range_state",
+                "default": "range_state",
+                "title": "Kind",
+                "type": "string"
+              },
+              "range": {
+                "title": "Range",
+                "type": "string"
+              },
+              "spreadsheet": {
+                "title": "Spreadsheet",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "spreadsheet",
+              "range",
+              "formula_cell_count",
+              "compensation_attempted",
+              "compensation_verified"
+            ],
+            "title": "RangeRecovery",
+            "type": "object"
+          },
+          "RetryInstruction": {
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "title": "Action",
+                "type": "string"
+              },
+              "automatic": {
+                "title": "Automatic",
+                "type": "boolean"
+              },
+              "retry_after_seconds": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Retry After Seconds"
+              },
+              "safe": {
+                "title": "Safe",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "safe",
+              "automatic",
+              "action",
+              "retry_after_seconds"
+            ],
+            "title": "RetryInstruction",
+            "type": "object"
+          },
+          "ValidationDetails_WriteRangeInput_": {
+            "additionalProperties": false,
+            "properties": {
+              "allowed_fields": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Allowed Fields",
+                "type": "array"
+              },
+              "example_arguments": {
+                "$ref": "#/$defs/WriteRangeInput"
+              },
+              "issues": {
+                "items": {
+                  "$ref": "#/$defs/ValidationIssue"
+                },
+                "title": "Issues",
+                "type": "array"
+              },
+              "required_fields": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Required Fields",
+                "type": "array"
+              }
+            },
+            "required": [
+              "issues",
+              "allowed_fields",
+              "required_fields",
+              "example_arguments"
+            ],
+            "title": "ValidationDetails[WriteRangeInput]",
+            "type": "object"
+          },
+          "ValidationIssue": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "enum": [
+                  "unknown_field",
+                  "required_field",
+                  "invalid_type",
+                  "invalid_value"
+                ],
+                "title": "Code",
+                "type": "string"
+              },
+              "message": {
+                "title": "Message",
+                "type": "string"
+              },
+              "path": {
+                "title": "Path",
+                "type": "string"
+              }
+            },
+            "required": [
+              "path",
+              "code",
+              "message"
+            ],
+            "title": "ValidationIssue",
+            "type": "object"
+          },
+          "WriteRangeError": {
+            "additionalProperties": false,
+            "properties": {
+              "error": {
+                "$ref": "#/$defs/ErrorDetail_WriteRangeInput_"
+              },
+              "operation": {
+                "const": "gsheets_write_range",
+                "default": "gsheets_write_range",
+                "title": "Operation",
+                "type": "string"
+              },
+              "status": {
+                "const": "error",
+                "default": "error",
+                "title": "Status",
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "operation",
+              "error"
+            ],
+            "title": "WriteRangeError",
+            "type": "object"
+          },
+          "WriteRangeInput": {
+            "additionalProperties": false,
+            "properties": {
+              "range": {
+                "description": "A1 notation including the tab when ambiguity is possible.",
+                "examples": [
+                  "Sheet1!A1:D20"
+                ],
+                "maxLength": 1024,
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Range",
+                "type": "string"
+              },
+              "spreadsheet": {
+                "description": "Google Sheets spreadsheet ID or strict docs.google.com Sheets URL.",
+                "examples": [
+                  "1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789"
+                ],
+                "maxLength": 2048,
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Spreadsheet",
+                "type": "string"
+              },
+              "values": {
+                "description": "Non-empty two-dimensional row-major cell values.",
+                "examples": [
+                  [
+                    [
+                      "Ticker",
+                      "PCTY"
+                    ],
+                    [
+                      "Revenue",
+                      100.0
+                    ]
+                  ]
+                ],
+                "items": {
+                  "description": "One non-empty row of JSON cell values.",
+                  "items": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "minItems": 1,
+                "title": "Values",
+                "type": "array"
+              }
+            },
+            "required": [
+              "spreadsheet",
+              "range",
+              "values"
+            ],
+            "title": "WriteRangeInput",
+            "type": "object"
+          },
+          "WriteRangeSuccess": {
+            "additionalProperties": false,
+            "properties": {
+              "cell_count": {
+                "title": "Cell Count",
+                "type": "integer"
+              },
+              "operation": {
+                "const": "gsheets_write_range",
+                "default": "gsheets_write_range",
+                "title": "Operation",
+                "type": "string"
+              },
+              "range": {
+                "title": "Range",
+                "type": "string"
+              },
+              "spreadsheet": {
+                "title": "Spreadsheet",
+                "type": "string"
+              },
+              "status": {
+                "const": "ok",
+                "default": "ok",
+                "title": "Status",
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "operation",
+              "spreadsheet",
+              "range",
+              "cell_count"
+            ],
+            "title": "WriteRangeSuccess",
+            "type": "object"
+          }
+        },
+        "discriminator": {
+          "mapping": {
+            "error": "#/$defs/WriteRangeError",
+            "ok": "#/$defs/WriteRangeSuccess"
+          },
+          "propertyName": "status"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/WriteRangeSuccess"
+          },
+          {
+            "$ref": "#/$defs/WriteRangeError"
+          }
+        ],
+        "type": "object"
+      },
+      "title": "Write a spreadsheet range"
+    },
+    {
+      "_meta": {
+        "gsheets/contractVersion": "1.0",
+        "gsheets/mutationClass": "append"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false,
+        "title": "Append spreadsheet rows"
+      },
+      "description": "Append row-major values using Google Sheets table detection. This is non-idempotent: never repeat it after an uncertain response. Use gsheets_write_range for exact-cell replacement and read the table first. Values must be a JSON matrix, not a string. Example: {\"spreadsheet\": \"<id-or-url>\", \"range\": \"Sheet1!A:B\", \"values\": [[\"PCTY\", 100]]}.",
+      "execution": null,
+      "icons": null,
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "range": {
+            "description": "A1 notation including the tab when ambiguity is possible.",
+            "examples": [
+              "Sheet1!A1:D20"
+            ],
+            "maxLength": 1024,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Range",
+            "type": "string"
+          },
+          "spreadsheet": {
+            "description": "Google Sheets spreadsheet ID or strict docs.google.com Sheets URL.",
+            "examples": [
+              "1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789"
+            ],
+            "maxLength": 2048,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Spreadsheet",
+            "type": "string"
+          },
+          "values": {
+            "description": "Non-empty two-dimensional row-major cell values.",
+            "examples": [
+              [
+                [
+                  "Ticker",
+                  "PCTY"
+                ],
+                [
+                  "Revenue",
+                  100.0
+                ]
+              ]
+            ],
+            "items": {
+              "description": "One non-empty row of JSON cell values.",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            "minItems": 1,
+            "title": "Values",
+            "type": "array"
+          }
+        },
+        "required": [
+          "spreadsheet",
+          "range",
+          "values"
+        ],
+        "title": "AppendRowsInput",
+        "type": "object"
+      },
+      "name": "gsheets_append_rows",
+      "outputSchema": {
+        "$defs": {
+          "AppendRowsError": {
+            "additionalProperties": false,
+            "properties": {
+              "error": {
+                "$ref": "#/$defs/ErrorDetail_AppendRowsInput_"
+              },
+              "operation": {
+                "const": "gsheets_append_rows",
+                "default": "gsheets_append_rows",
+                "title": "Operation",
+                "type": "string"
+              },
+              "status": {
+                "const": "error",
+                "default": "error",
+                "title": "Status",
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "operation",
+              "error"
+            ],
+            "title": "AppendRowsError",
+            "type": "object"
+          },
+          "AppendRowsInput": {
+            "additionalProperties": false,
+            "properties": {
+              "range": {
+                "description": "A1 notation including the tab when ambiguity is possible.",
+                "examples": [
+                  "Sheet1!A1:D20"
+                ],
+                "maxLength": 1024,
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Range",
+                "type": "string"
+              },
+              "spreadsheet": {
+                "description": "Google Sheets spreadsheet ID or strict docs.google.com Sheets URL.",
+                "examples": [
+                  "1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789"
+                ],
+                "maxLength": 2048,
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Spreadsheet",
+                "type": "string"
+              },
+              "values": {
+                "description": "Non-empty two-dimensional row-major cell values.",
+                "examples": [
+                  [
+                    [
+                      "Ticker",
+                      "PCTY"
+                    ],
+                    [
+                      "Revenue",
+                      100.0
+                    ]
+                  ]
+                ],
+                "items": {
+                  "description": "One non-empty row of JSON cell values.",
+                  "items": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "minItems": 1,
+                "title": "Values",
+                "type": "array"
+              }
+            },
+            "required": [
+              "spreadsheet",
+              "range",
+              "values"
+            ],
+            "title": "AppendRowsInput",
+            "type": "object"
+          },
+          "AppendRowsSuccess": {
+            "additionalProperties": false,
+            "properties": {
+              "cell_count": {
+                "title": "Cell Count",
+                "type": "integer"
+              },
+              "operation": {
+                "const": "gsheets_append_rows",
+                "default": "gsheets_append_rows",
+                "title": "Operation",
+                "type": "string"
+              },
+              "range": {
+                "title": "Range",
+                "type": "string"
+              },
+              "spreadsheet": {
+                "title": "Spreadsheet",
+                "type": "string"
+              },
+              "status": {
+                "const": "ok",
+                "default": "ok",
+                "title": "Status",
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "operation",
+              "spreadsheet",
+              "range",
+              "cell_count"
+            ],
+            "title": "AppendRowsSuccess",
+            "type": "object"
+          },
+          "CopyProgress": {
+            "additionalProperties": false,
+            "properties": {
+              "active_tab": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Active Tab"
+              },
+              "active_tab_state": {
+                "enum": [
+                  "not_started",
+                  "uncertain",
+                  "confirmed"
+                ],
+                "title": "Active Tab State",
+                "type": "string"
+              },
+              "confirmed_tabs": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Confirmed Tabs",
+                "type": "array"
+              },
+              "destination_spreadsheet": {
+                "title": "Destination Spreadsheet",
+                "type": "string"
+              },
+              "destination_url": {
+                "title": "Destination Url",
+                "type": "string"
+              },
+              "finalization_state": {
+                "enum": [
+                  "not_started",
+                  "uncertain",
+                  "confirmed"
+                ],
+                "title": "Finalization State",
+                "type": "string"
+              },
+              "kind": {
+                "const": "copy_progress",
+                "default": "copy_progress",
+                "title": "Kind",
+                "type": "string"
+              },
+              "remaining_tabs": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Remaining Tabs",
+                "type": "array"
+              }
+            },
+            "required": [
+              "kind",
+              "destination_spreadsheet",
+              "destination_url",
+              "confirmed_tabs",
+              "active_tab",
+              "active_tab_state",
+              "remaining_tabs",
+              "finalization_state"
+            ],
+            "title": "CopyProgress",
+            "type": "object"
+          },
+          "ErrorDetail_AppendRowsInput_": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "title": "Code",
+                "type": "string"
+              },
+              "incident_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Incident Id"
+              },
+              "message": {
+                "title": "Message",
+                "type": "string"
+              },
+              "outcome": {
+                "$ref": "#/$defs/OperationOutcome"
+              },
+              "recovery": {
+                "anyOf": [
+                  {
+                    "discriminator": {
+                      "mapping": {
+                        "copy_progress": "#/$defs/CopyProgress",
+                        "range_state": "#/$defs/RangeRecovery"
+                      },
+                      "propertyName": "kind"
+                    },
+                    "oneOf": [
+                      {
+                        "$ref": "#/$defs/CopyProgress"
+                      },
+                      {
+                        "$ref": "#/$defs/RangeRecovery"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Recovery"
+              },
+              "retry": {
+                "$ref": "#/$defs/RetryInstruction"
+              },
+              "validation": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/ValidationDetails_AppendRowsInput_"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "outcome",
+              "retry",
+              "validation",
+              "recovery",
+              "incident_id"
+            ],
+            "title": "ErrorDetail[AppendRowsInput]",
+            "type": "object"
+          },
+          "OperationOutcome": {
+            "additionalProperties": false,
+            "properties": {
+              "mutation_may_have_occurred": {
+                "title": "Mutation May Have Occurred",
+                "type": "boolean"
+              },
+              "phase": {
+                "title": "Phase",
+                "type": "string"
+              },
+              "state": {
+                "enum": [
+                  "not_started",
+                  "unchanged",
+                  "uncertain",
+                  "partial",
+                  "restored"
+                ],
+                "title": "State",
+                "type": "string"
+              }
+            },
+            "required": [
+              "state",
+              "phase",
+              "mutation_may_have_occurred"
+            ],
+            "title": "OperationOutcome",
+            "type": "object"
+          },
+          "RangeRecovery": {
+            "additionalProperties": false,
+            "properties": {
+              "compensation_attempted": {
+                "title": "Compensation Attempted",
+                "type": "boolean"
+              },
+              "compensation_verified": {
+                "title": "Compensation Verified",
+                "type": "boolean"
+              },
+              "formula_cell_count": {
+                "title": "Formula Cell Count",
+                "type": "integer"
+              },
+              "kind": {
+                "const": "range_state",
+                "default": "range_state",
+                "title": "Kind",
+                "type": "string"
+              },
+              "range": {
+                "title": "Range",
+                "type": "string"
+              },
+              "spreadsheet": {
+                "title": "Spreadsheet",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "spreadsheet",
+              "range",
+              "formula_cell_count",
+              "compensation_attempted",
+              "compensation_verified"
+            ],
+            "title": "RangeRecovery",
+            "type": "object"
+          },
+          "RetryInstruction": {
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "title": "Action",
+                "type": "string"
+              },
+              "automatic": {
+                "title": "Automatic",
+                "type": "boolean"
+              },
+              "retry_after_seconds": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Retry After Seconds"
+              },
+              "safe": {
+                "title": "Safe",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "safe",
+              "automatic",
+              "action",
+              "retry_after_seconds"
+            ],
+            "title": "RetryInstruction",
+            "type": "object"
+          },
+          "ValidationDetails_AppendRowsInput_": {
+            "additionalProperties": false,
+            "properties": {
+              "allowed_fields": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Allowed Fields",
+                "type": "array"
+              },
+              "example_arguments": {
+                "$ref": "#/$defs/AppendRowsInput"
+              },
+              "issues": {
+                "items": {
+                  "$ref": "#/$defs/ValidationIssue"
+                },
+                "title": "Issues",
+                "type": "array"
+              },
+              "required_fields": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Required Fields",
+                "type": "array"
+              }
+            },
+            "required": [
+              "issues",
+              "allowed_fields",
+              "required_fields",
+              "example_arguments"
+            ],
+            "title": "ValidationDetails[AppendRowsInput]",
+            "type": "object"
+          },
+          "ValidationIssue": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "enum": [
+                  "unknown_field",
+                  "required_field",
+                  "invalid_type",
+                  "invalid_value"
+                ],
+                "title": "Code",
+                "type": "string"
+              },
+              "message": {
+                "title": "Message",
+                "type": "string"
+              },
+              "path": {
+                "title": "Path",
+                "type": "string"
+              }
+            },
+            "required": [
+              "path",
+              "code",
+              "message"
+            ],
+            "title": "ValidationIssue",
+            "type": "object"
+          }
+        },
+        "discriminator": {
+          "mapping": {
+            "error": "#/$defs/AppendRowsError",
+            "ok": "#/$defs/AppendRowsSuccess"
+          },
+          "propertyName": "status"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/AppendRowsSuccess"
+          },
+          {
+            "$ref": "#/$defs/AppendRowsError"
+          }
+        ],
+        "type": "object"
+      },
+      "title": "Append spreadsheet rows"
+    },
+    {
+      "_meta": {
+        "gsheets/contractVersion": "1.0",
+        "gsheets/mutationClass": "create"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false,
+        "title": "Create a spreadsheet"
+      },
+      "description": "Create a new spreadsheet file, not a tab. This is non-idempotent; retain the returned spreadsheet ID and never repeat after an uncertain response without checking Drive. Use gsheets_copy_spreadsheet when starting from existing tabs. Example: {\"title\": \"[hank] Operating Comps - 2026-07-14\"}.",
+      "execution": null,
+      "icons": null,
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "description": "Title for the new spreadsheet.",
+            "examples": [
+              "[hank] Operating Comps - 2026-07-14"
+            ],
+            "maxLength": 200,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "title": "CreateSpreadsheetInput",
+        "type": "object"
+      },
+      "name": "gsheets_create_spreadsheet",
+      "outputSchema": {
+        "$defs": {
+          "CopyProgress": {
+            "additionalProperties": false,
+            "properties": {
+              "active_tab": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Active Tab"
+              },
+              "active_tab_state": {
+                "enum": [
+                  "not_started",
+                  "uncertain",
+                  "confirmed"
+                ],
+                "title": "Active Tab State",
+                "type": "string"
+              },
+              "confirmed_tabs": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Confirmed Tabs",
+                "type": "array"
+              },
+              "destination_spreadsheet": {
+                "title": "Destination Spreadsheet",
+                "type": "string"
+              },
+              "destination_url": {
+                "title": "Destination Url",
+                "type": "string"
+              },
+              "finalization_state": {
+                "enum": [
+                  "not_started",
+                  "uncertain",
+                  "confirmed"
+                ],
+                "title": "Finalization State",
+                "type": "string"
+              },
+              "kind": {
+                "const": "copy_progress",
+                "default": "copy_progress",
+                "title": "Kind",
+                "type": "string"
+              },
+              "remaining_tabs": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Remaining Tabs",
+                "type": "array"
+              }
+            },
+            "required": [
+              "kind",
+              "destination_spreadsheet",
+              "destination_url",
+              "confirmed_tabs",
+              "active_tab",
+              "active_tab_state",
+              "remaining_tabs",
+              "finalization_state"
+            ],
+            "title": "CopyProgress",
+            "type": "object"
+          },
+          "CreateSpreadsheetError": {
+            "additionalProperties": false,
+            "properties": {
+              "error": {
+                "$ref": "#/$defs/ErrorDetail_CreateSpreadsheetInput_"
+              },
+              "operation": {
+                "const": "gsheets_create_spreadsheet",
+                "default": "gsheets_create_spreadsheet",
+                "title": "Operation",
+                "type": "string"
+              },
+              "status": {
+                "const": "error",
+                "default": "error",
+                "title": "Status",
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "operation",
+              "error"
+            ],
+            "title": "CreateSpreadsheetError",
+            "type": "object"
+          },
+          "CreateSpreadsheetInput": {
+            "additionalProperties": false,
+            "properties": {
+              "title": {
+                "description": "Title for the new spreadsheet.",
+                "examples": [
+                  "[hank] Operating Comps - 2026-07-14"
+                ],
+                "maxLength": 200,
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Title",
+                "type": "string"
+              }
+            },
+            "required": [
+              "title"
+            ],
+            "title": "CreateSpreadsheetInput",
+            "type": "object"
+          },
+          "CreateSpreadsheetSuccess": {
+            "additionalProperties": false,
+            "properties": {
+              "operation": {
+                "const": "gsheets_create_spreadsheet",
+                "default": "gsheets_create_spreadsheet",
+                "title": "Operation",
+                "type": "string"
+              },
+              "spreadsheet": {
+                "title": "Spreadsheet",
+                "type": "string"
+              },
+              "status": {
+                "const": "ok",
+                "default": "ok",
+                "title": "Status",
+                "type": "string"
+              },
+              "title": {
+                "title": "Title",
+                "type": "string"
+              },
+              "url": {
+                "title": "Url",
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "operation",
+              "spreadsheet",
+              "title",
+              "url"
+            ],
+            "title": "CreateSpreadsheetSuccess",
+            "type": "object"
+          },
+          "ErrorDetail_CreateSpreadsheetInput_": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "title": "Code",
+                "type": "string"
+              },
+              "incident_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Incident Id"
+              },
+              "message": {
+                "title": "Message",
+                "type": "string"
+              },
+              "outcome": {
+                "$ref": "#/$defs/OperationOutcome"
+              },
+              "recovery": {
+                "anyOf": [
+                  {
+                    "discriminator": {
+                      "mapping": {
+                        "copy_progress": "#/$defs/CopyProgress",
+                        "range_state": "#/$defs/RangeRecovery"
+                      },
+                      "propertyName": "kind"
+                    },
+                    "oneOf": [
+                      {
+                        "$ref": "#/$defs/CopyProgress"
+                      },
+                      {
+                        "$ref": "#/$defs/RangeRecovery"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Recovery"
+              },
+              "retry": {
+                "$ref": "#/$defs/RetryInstruction"
+              },
+              "validation": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/ValidationDetails_CreateSpreadsheetInput_"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "outcome",
+              "retry",
+              "validation",
+              "recovery",
+              "incident_id"
+            ],
+            "title": "ErrorDetail[CreateSpreadsheetInput]",
+            "type": "object"
+          },
+          "OperationOutcome": {
+            "additionalProperties": false,
+            "properties": {
+              "mutation_may_have_occurred": {
+                "title": "Mutation May Have Occurred",
+                "type": "boolean"
+              },
+              "phase": {
+                "title": "Phase",
+                "type": "string"
+              },
+              "state": {
+                "enum": [
+                  "not_started",
+                  "unchanged",
+                  "uncertain",
+                  "partial",
+                  "restored"
+                ],
+                "title": "State",
+                "type": "string"
+              }
+            },
+            "required": [
+              "state",
+              "phase",
+              "mutation_may_have_occurred"
+            ],
+            "title": "OperationOutcome",
+            "type": "object"
+          },
+          "RangeRecovery": {
+            "additionalProperties": false,
+            "properties": {
+              "compensation_attempted": {
+                "title": "Compensation Attempted",
+                "type": "boolean"
+              },
+              "compensation_verified": {
+                "title": "Compensation Verified",
+                "type": "boolean"
+              },
+              "formula_cell_count": {
+                "title": "Formula Cell Count",
+                "type": "integer"
+              },
+              "kind": {
+                "const": "range_state",
+                "default": "range_state",
+                "title": "Kind",
+                "type": "string"
+              },
+              "range": {
+                "title": "Range",
+                "type": "string"
+              },
+              "spreadsheet": {
+                "title": "Spreadsheet",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "spreadsheet",
+              "range",
+              "formula_cell_count",
+              "compensation_attempted",
+              "compensation_verified"
+            ],
+            "title": "RangeRecovery",
+            "type": "object"
+          },
+          "RetryInstruction": {
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "title": "Action",
+                "type": "string"
+              },
+              "automatic": {
+                "title": "Automatic",
+                "type": "boolean"
+              },
+              "retry_after_seconds": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Retry After Seconds"
+              },
+              "safe": {
+                "title": "Safe",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "safe",
+              "automatic",
+              "action",
+              "retry_after_seconds"
+            ],
+            "title": "RetryInstruction",
+            "type": "object"
+          },
+          "ValidationDetails_CreateSpreadsheetInput_": {
+            "additionalProperties": false,
+            "properties": {
+              "allowed_fields": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Allowed Fields",
+                "type": "array"
+              },
+              "example_arguments": {
+                "$ref": "#/$defs/CreateSpreadsheetInput"
+              },
+              "issues": {
+                "items": {
+                  "$ref": "#/$defs/ValidationIssue"
+                },
+                "title": "Issues",
+                "type": "array"
+              },
+              "required_fields": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Required Fields",
+                "type": "array"
+              }
+            },
+            "required": [
+              "issues",
+              "allowed_fields",
+              "required_fields",
+              "example_arguments"
+            ],
+            "title": "ValidationDetails[CreateSpreadsheetInput]",
+            "type": "object"
+          },
+          "ValidationIssue": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "enum": [
+                  "unknown_field",
+                  "required_field",
+                  "invalid_type",
+                  "invalid_value"
+                ],
+                "title": "Code",
+                "type": "string"
+              },
+              "message": {
+                "title": "Message",
+                "type": "string"
+              },
+              "path": {
+                "title": "Path",
+                "type": "string"
+              }
+            },
+            "required": [
+              "path",
+              "code",
+              "message"
+            ],
+            "title": "ValidationIssue",
+            "type": "object"
+          }
+        },
+        "discriminator": {
+          "mapping": {
+            "error": "#/$defs/CreateSpreadsheetError",
+            "ok": "#/$defs/CreateSpreadsheetSuccess"
+          },
+          "propertyName": "status"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/CreateSpreadsheetSuccess"
+          },
+          {
+            "$ref": "#/$defs/CreateSpreadsheetError"
+          }
+        ],
+        "type": "object"
+      },
+      "title": "Create a spreadsheet"
+    },
+    {
+      "_meta": {
+        "gsheets/contractVersion": "1.0",
+        "gsheets/mutationClass": "multi_stage_create"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false,
+        "title": "Copy a spreadsheet"
+      },
+      "description": "Copy all or selected source tabs into a new spreadsheet file. The spreadsheet argument is the source and title names the destination. This is non-idempotent. Partial errors retain the destination ID and confirmed progress; inspect that destination instead of rerunning. Use gsheets_create_spreadsheet for a blank file. Example: {\"spreadsheet\": \"<source-id-or-url>\", \"title\": \"Working Copy\", \"tabs\": [\"Comps\"]}.",
+      "execution": null,
+      "icons": null,
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "spreadsheet": {
+            "description": "Google Sheets spreadsheet ID or strict docs.google.com Sheets URL.",
+            "examples": [
+              "1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789"
+            ],
+            "maxLength": 2048,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Spreadsheet",
+            "type": "string"
+          },
+          "tabs": {
+            "anyOf": [
+              {
+                "description": "Optional exact source tab titles to copy, in source order.",
+                "examples": [
+                  [
+                    "Assumptions",
+                    "Comps"
+                  ]
+                ],
+                "items": {
+                  "maxLength": 200,
+                  "minLength": 1,
+                  "pattern": "\\S",
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Tabs"
+          },
+          "title": {
+            "description": "Title for the new spreadsheet.",
+            "examples": [
+              "[hank] Operating Comps - 2026-07-14"
+            ],
+            "maxLength": 200,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "spreadsheet",
+          "title"
+        ],
+        "title": "CopySpreadsheetInput",
+        "type": "object"
+      },
+      "name": "gsheets_copy_spreadsheet",
+      "outputSchema": {
+        "$defs": {
+          "CopyProgress": {
+            "additionalProperties": false,
+            "properties": {
+              "active_tab": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Active Tab"
+              },
+              "active_tab_state": {
+                "enum": [
+                  "not_started",
+                  "uncertain",
+                  "confirmed"
+                ],
+                "title": "Active Tab State",
+                "type": "string"
+              },
+              "confirmed_tabs": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Confirmed Tabs",
+                "type": "array"
+              },
+              "destination_spreadsheet": {
+                "title": "Destination Spreadsheet",
+                "type": "string"
+              },
+              "destination_url": {
+                "title": "Destination Url",
+                "type": "string"
+              },
+              "finalization_state": {
+                "enum": [
+                  "not_started",
+                  "uncertain",
+                  "confirmed"
+                ],
+                "title": "Finalization State",
+                "type": "string"
+              },
+              "kind": {
+                "const": "copy_progress",
+                "default": "copy_progress",
+                "title": "Kind",
+                "type": "string"
+              },
+              "remaining_tabs": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Remaining Tabs",
+                "type": "array"
+              }
+            },
+            "required": [
+              "kind",
+              "destination_spreadsheet",
+              "destination_url",
+              "confirmed_tabs",
+              "active_tab",
+              "active_tab_state",
+              "remaining_tabs",
+              "finalization_state"
+            ],
+            "title": "CopyProgress",
+            "type": "object"
+          },
+          "CopySpreadsheetError": {
+            "additionalProperties": false,
+            "properties": {
+              "error": {
+                "$ref": "#/$defs/ErrorDetail_CopySpreadsheetInput_"
+              },
+              "operation": {
+                "const": "gsheets_copy_spreadsheet",
+                "default": "gsheets_copy_spreadsheet",
+                "title": "Operation",
+                "type": "string"
+              },
+              "status": {
+                "const": "error",
+                "default": "error",
+                "title": "Status",
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "operation",
+              "error"
+            ],
+            "title": "CopySpreadsheetError",
+            "type": "object"
+          },
+          "CopySpreadsheetInput": {
+            "additionalProperties": false,
+            "properties": {
+              "spreadsheet": {
+                "description": "Google Sheets spreadsheet ID or strict docs.google.com Sheets URL.",
+                "examples": [
+                  "1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789"
+                ],
+                "maxLength": 2048,
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Spreadsheet",
+                "type": "string"
+              },
+              "tabs": {
+                "anyOf": [
+                  {
+                    "description": "Optional exact source tab titles to copy, in source order.",
+                    "examples": [
+                      [
+                        "Assumptions",
+                        "Comps"
+                      ]
+                    ],
+                    "items": {
+                      "maxLength": 200,
+                      "minLength": 1,
+                      "pattern": "\\S",
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Tabs"
+              },
+              "title": {
+                "description": "Title for the new spreadsheet.",
+                "examples": [
+                  "[hank] Operating Comps - 2026-07-14"
+                ],
+                "maxLength": 200,
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Title",
+                "type": "string"
+              }
+            },
+            "required": [
+              "spreadsheet",
+              "title",
+              "tabs"
+            ],
+            "title": "CopySpreadsheetInput",
+            "type": "object"
+          },
+          "CopySpreadsheetSuccess": {
+            "additionalProperties": false,
+            "properties": {
+              "operation": {
+                "const": "gsheets_copy_spreadsheet",
+                "default": "gsheets_copy_spreadsheet",
+                "title": "Operation",
+                "type": "string"
+              },
+              "spreadsheet": {
+                "title": "Spreadsheet",
+                "type": "string"
+              },
+              "status": {
+                "const": "ok",
+                "default": "ok",
+                "title": "Status",
+                "type": "string"
+              },
+              "tabs": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Tabs",
+                "type": "array"
+              },
+              "title": {
+                "title": "Title",
+                "type": "string"
+              },
+              "url": {
+                "title": "Url",
+                "type": "string"
+              },
+              "warnings": {
+                "items": {
+                  "$ref": "#/$defs/CopyWarning"
+                },
+                "title": "Warnings",
+                "type": "array"
+              }
+            },
+            "required": [
+              "status",
+              "operation",
+              "spreadsheet",
+              "title",
+              "url",
+              "tabs",
+              "warnings"
+            ],
+            "title": "CopySpreadsheetSuccess",
+            "type": "object"
+          },
+          "CopyWarning": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "enum": [
+                  "named_ranges_not_copied",
+                  "locale_not_preserved",
+                  "time_zone_not_preserved"
+                ],
+                "title": "Code",
+                "type": "string"
+              },
+              "message": {
+                "title": "Message",
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "title": "CopyWarning",
+            "type": "object"
+          },
+          "ErrorDetail_CopySpreadsheetInput_": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "title": "Code",
+                "type": "string"
+              },
+              "incident_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Incident Id"
+              },
+              "message": {
+                "title": "Message",
+                "type": "string"
+              },
+              "outcome": {
+                "$ref": "#/$defs/OperationOutcome"
+              },
+              "recovery": {
+                "anyOf": [
+                  {
+                    "discriminator": {
+                      "mapping": {
+                        "copy_progress": "#/$defs/CopyProgress",
+                        "range_state": "#/$defs/RangeRecovery"
+                      },
+                      "propertyName": "kind"
+                    },
+                    "oneOf": [
+                      {
+                        "$ref": "#/$defs/CopyProgress"
+                      },
+                      {
+                        "$ref": "#/$defs/RangeRecovery"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Recovery"
+              },
+              "retry": {
+                "$ref": "#/$defs/RetryInstruction"
+              },
+              "validation": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/ValidationDetails_CopySpreadsheetInput_"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "outcome",
+              "retry",
+              "validation",
+              "recovery",
+              "incident_id"
+            ],
+            "title": "ErrorDetail[CopySpreadsheetInput]",
+            "type": "object"
+          },
+          "OperationOutcome": {
+            "additionalProperties": false,
+            "properties": {
+              "mutation_may_have_occurred": {
+                "title": "Mutation May Have Occurred",
+                "type": "boolean"
+              },
+              "phase": {
+                "title": "Phase",
+                "type": "string"
+              },
+              "state": {
+                "enum": [
+                  "not_started",
+                  "unchanged",
+                  "uncertain",
+                  "partial",
+                  "restored"
+                ],
+                "title": "State",
+                "type": "string"
+              }
+            },
+            "required": [
+              "state",
+              "phase",
+              "mutation_may_have_occurred"
+            ],
+            "title": "OperationOutcome",
+            "type": "object"
+          },
+          "RangeRecovery": {
+            "additionalProperties": false,
+            "properties": {
+              "compensation_attempted": {
+                "title": "Compensation Attempted",
+                "type": "boolean"
+              },
+              "compensation_verified": {
+                "title": "Compensation Verified",
+                "type": "boolean"
+              },
+              "formula_cell_count": {
+                "title": "Formula Cell Count",
+                "type": "integer"
+              },
+              "kind": {
+                "const": "range_state",
+                "default": "range_state",
+                "title": "Kind",
+                "type": "string"
+              },
+              "range": {
+                "title": "Range",
+                "type": "string"
+              },
+              "spreadsheet": {
+                "title": "Spreadsheet",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "spreadsheet",
+              "range",
+              "formula_cell_count",
+              "compensation_attempted",
+              "compensation_verified"
+            ],
+            "title": "RangeRecovery",
+            "type": "object"
+          },
+          "RetryInstruction": {
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "title": "Action",
+                "type": "string"
+              },
+              "automatic": {
+                "title": "Automatic",
+                "type": "boolean"
+              },
+              "retry_after_seconds": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Retry After Seconds"
+              },
+              "safe": {
+                "title": "Safe",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "safe",
+              "automatic",
+              "action",
+              "retry_after_seconds"
+            ],
+            "title": "RetryInstruction",
+            "type": "object"
+          },
+          "ValidationDetails_CopySpreadsheetInput_": {
+            "additionalProperties": false,
+            "properties": {
+              "allowed_fields": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Allowed Fields",
+                "type": "array"
+              },
+              "example_arguments": {
+                "$ref": "#/$defs/CopySpreadsheetInput"
+              },
+              "issues": {
+                "items": {
+                  "$ref": "#/$defs/ValidationIssue"
+                },
+                "title": "Issues",
+                "type": "array"
+              },
+              "required_fields": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Required Fields",
+                "type": "array"
+              }
+            },
+            "required": [
+              "issues",
+              "allowed_fields",
+              "required_fields",
+              "example_arguments"
+            ],
+            "title": "ValidationDetails[CopySpreadsheetInput]",
+            "type": "object"
+          },
+          "ValidationIssue": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "enum": [
+                  "unknown_field",
+                  "required_field",
+                  "invalid_type",
+                  "invalid_value"
+                ],
+                "title": "Code",
+                "type": "string"
+              },
+              "message": {
+                "title": "Message",
+                "type": "string"
+              },
+              "path": {
+                "title": "Path",
+                "type": "string"
+              }
+            },
+            "required": [
+              "path",
+              "code",
+              "message"
+            ],
+            "title": "ValidationIssue",
+            "type": "object"
+          }
+        },
+        "discriminator": {
+          "mapping": {
+            "error": "#/$defs/CopySpreadsheetError",
+            "ok": "#/$defs/CopySpreadsheetSuccess"
+          },
+          "propertyName": "status"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/CopySpreadsheetSuccess"
+          },
+          {
+            "$ref": "#/$defs/CopySpreadsheetError"
+          }
+        ],
+        "type": "object"
+      },
+      "title": "Copy a spreadsheet"
+    },
+    {
+      "_meta": {
+        "gsheets/contractVersion": "1.0",
+        "gsheets/mutationClass": "clear"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false,
+        "title": "Clear a spreadsheet range"
+      },
+      "description": "Clear values from an A1 range without deleting cells or formatting. This is destructive and approval-gated; read the target first. Repeating a confirmed clear is idempotent, but an uncertain response still requires inspection. Use gsheets_write_range to replace rather than clear. Example: {\"spreadsheet\": \"<id-or-url>\", \"range\": \"Sheet1!A2:D20\"}.",
+      "execution": null,
+      "icons": null,
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "range": {
+            "description": "A1 notation including the tab when ambiguity is possible.",
+            "examples": [
+              "Sheet1!A1:D20"
+            ],
+            "maxLength": 1024,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Range",
+            "type": "string"
+          },
+          "spreadsheet": {
+            "description": "Google Sheets spreadsheet ID or strict docs.google.com Sheets URL.",
+            "examples": [
+              "1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789"
+            ],
+            "maxLength": 2048,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Spreadsheet",
+            "type": "string"
+          }
+        },
+        "required": [
+          "spreadsheet",
+          "range"
+        ],
+        "title": "ClearRangeInput",
+        "type": "object"
+      },
+      "name": "gsheets_clear_range",
+      "outputSchema": {
+        "$defs": {
+          "ClearRangeError": {
+            "additionalProperties": false,
+            "properties": {
+              "error": {
+                "$ref": "#/$defs/ErrorDetail_ClearRangeInput_"
+              },
+              "operation": {
+                "const": "gsheets_clear_range",
+                "default": "gsheets_clear_range",
+                "title": "Operation",
+                "type": "string"
+              },
+              "status": {
+                "const": "error",
+                "default": "error",
+                "title": "Status",
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "operation",
+              "error"
+            ],
+            "title": "ClearRangeError",
+            "type": "object"
+          },
+          "ClearRangeInput": {
+            "additionalProperties": false,
+            "properties": {
+              "range": {
+                "description": "A1 notation including the tab when ambiguity is possible.",
+                "examples": [
+                  "Sheet1!A1:D20"
+                ],
+                "maxLength": 1024,
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Range",
+                "type": "string"
+              },
+              "spreadsheet": {
+                "description": "Google Sheets spreadsheet ID or strict docs.google.com Sheets URL.",
+                "examples": [
+                  "1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789"
+                ],
+                "maxLength": 2048,
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Spreadsheet",
+                "type": "string"
+              }
+            },
+            "required": [
+              "spreadsheet",
+              "range"
+            ],
+            "title": "ClearRangeInput",
+            "type": "object"
+          },
+          "ClearRangeSuccess": {
+            "additionalProperties": false,
+            "properties": {
+              "operation": {
+                "const": "gsheets_clear_range",
+                "default": "gsheets_clear_range",
+                "title": "Operation",
+                "type": "string"
+              },
+              "range": {
+                "title": "Range",
+                "type": "string"
+              },
+              "spreadsheet": {
+                "title": "Spreadsheet",
+                "type": "string"
+              },
+              "status": {
+                "const": "ok",
+                "default": "ok",
+                "title": "Status",
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "operation",
+              "spreadsheet",
+              "range"
+            ],
+            "title": "ClearRangeSuccess",
+            "type": "object"
+          },
+          "CopyProgress": {
+            "additionalProperties": false,
+            "properties": {
+              "active_tab": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Active Tab"
+              },
+              "active_tab_state": {
+                "enum": [
+                  "not_started",
+                  "uncertain",
+                  "confirmed"
+                ],
+                "title": "Active Tab State",
+                "type": "string"
+              },
+              "confirmed_tabs": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Confirmed Tabs",
+                "type": "array"
+              },
+              "destination_spreadsheet": {
+                "title": "Destination Spreadsheet",
+                "type": "string"
+              },
+              "destination_url": {
+                "title": "Destination Url",
+                "type": "string"
+              },
+              "finalization_state": {
+                "enum": [
+                  "not_started",
+                  "uncertain",
+                  "confirmed"
+                ],
+                "title": "Finalization State",
+                "type": "string"
+              },
+              "kind": {
+                "const": "copy_progress",
+                "default": "copy_progress",
+                "title": "Kind",
+                "type": "string"
+              },
+              "remaining_tabs": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Remaining Tabs",
+                "type": "array"
+              }
+            },
+            "required": [
+              "kind",
+              "destination_spreadsheet",
+              "destination_url",
+              "confirmed_tabs",
+              "active_tab",
+              "active_tab_state",
+              "remaining_tabs",
+              "finalization_state"
+            ],
+            "title": "CopyProgress",
+            "type": "object"
+          },
+          "ErrorDetail_ClearRangeInput_": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "title": "Code",
+                "type": "string"
+              },
+              "incident_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Incident Id"
+              },
+              "message": {
+                "title": "Message",
+                "type": "string"
+              },
+              "outcome": {
+                "$ref": "#/$defs/OperationOutcome"
+              },
+              "recovery": {
+                "anyOf": [
+                  {
+                    "discriminator": {
+                      "mapping": {
+                        "copy_progress": "#/$defs/CopyProgress",
+                        "range_state": "#/$defs/RangeRecovery"
+                      },
+                      "propertyName": "kind"
+                    },
+                    "oneOf": [
+                      {
+                        "$ref": "#/$defs/CopyProgress"
+                      },
+                      {
+                        "$ref": "#/$defs/RangeRecovery"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Recovery"
+              },
+              "retry": {
+                "$ref": "#/$defs/RetryInstruction"
+              },
+              "validation": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/ValidationDetails_ClearRangeInput_"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "outcome",
+              "retry",
+              "validation",
+              "recovery",
+              "incident_id"
+            ],
+            "title": "ErrorDetail[ClearRangeInput]",
+            "type": "object"
+          },
+          "OperationOutcome": {
+            "additionalProperties": false,
+            "properties": {
+              "mutation_may_have_occurred": {
+                "title": "Mutation May Have Occurred",
+                "type": "boolean"
+              },
+              "phase": {
+                "title": "Phase",
+                "type": "string"
+              },
+              "state": {
+                "enum": [
+                  "not_started",
+                  "unchanged",
+                  "uncertain",
+                  "partial",
+                  "restored"
+                ],
+                "title": "State",
+                "type": "string"
+              }
+            },
+            "required": [
+              "state",
+              "phase",
+              "mutation_may_have_occurred"
+            ],
+            "title": "OperationOutcome",
+            "type": "object"
+          },
+          "RangeRecovery": {
+            "additionalProperties": false,
+            "properties": {
+              "compensation_attempted": {
+                "title": "Compensation Attempted",
+                "type": "boolean"
+              },
+              "compensation_verified": {
+                "title": "Compensation Verified",
+                "type": "boolean"
+              },
+              "formula_cell_count": {
+                "title": "Formula Cell Count",
+                "type": "integer"
+              },
+              "kind": {
+                "const": "range_state",
+                "default": "range_state",
+                "title": "Kind",
+                "type": "string"
+              },
+              "range": {
+                "title": "Range",
+                "type": "string"
+              },
+              "spreadsheet": {
+                "title": "Spreadsheet",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "spreadsheet",
+              "range",
+              "formula_cell_count",
+              "compensation_attempted",
+              "compensation_verified"
+            ],
+            "title": "RangeRecovery",
+            "type": "object"
+          },
+          "RetryInstruction": {
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "title": "Action",
+                "type": "string"
+              },
+              "automatic": {
+                "title": "Automatic",
+                "type": "boolean"
+              },
+              "retry_after_seconds": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Retry After Seconds"
+              },
+              "safe": {
+                "title": "Safe",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "safe",
+              "automatic",
+              "action",
+              "retry_after_seconds"
+            ],
+            "title": "RetryInstruction",
+            "type": "object"
+          },
+          "ValidationDetails_ClearRangeInput_": {
+            "additionalProperties": false,
+            "properties": {
+              "allowed_fields": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Allowed Fields",
+                "type": "array"
+              },
+              "example_arguments": {
+                "$ref": "#/$defs/ClearRangeInput"
+              },
+              "issues": {
+                "items": {
+                  "$ref": "#/$defs/ValidationIssue"
+                },
+                "title": "Issues",
+                "type": "array"
+              },
+              "required_fields": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Required Fields",
+                "type": "array"
+              }
+            },
+            "required": [
+              "issues",
+              "allowed_fields",
+              "required_fields",
+              "example_arguments"
+            ],
+            "title": "ValidationDetails[ClearRangeInput]",
+            "type": "object"
+          },
+          "ValidationIssue": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "enum": [
+                  "unknown_field",
+                  "required_field",
+                  "invalid_type",
+                  "invalid_value"
+                ],
+                "title": "Code",
+                "type": "string"
+              },
+              "message": {
+                "title": "Message",
+                "type": "string"
+              },
+              "path": {
+                "title": "Path",
+                "type": "string"
+              }
+            },
+            "required": [
+              "path",
+              "code",
+              "message"
+            ],
+            "title": "ValidationIssue",
+            "type": "object"
+          }
+        },
+        "discriminator": {
+          "mapping": {
+            "error": "#/$defs/ClearRangeError",
+            "ok": "#/$defs/ClearRangeSuccess"
+          },
+          "propertyName": "status"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/ClearRangeSuccess"
+          },
+          {
+            "$ref": "#/$defs/ClearRangeError"
+          }
+        ],
+        "type": "object"
+      },
+      "title": "Clear a spreadsheet range"
+    },
+    {
+      "_meta": {
+        "gsheets/contractVersion": "1.0",
+        "gsheets/mutationClass": "recalculate"
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false,
+        "title": "Recalculate a formula range"
+      },
+      "description": "Request custom-function recalculation by restoring a formula-only A1 range. Blank cells are allowed; any literal value rejects the call before clearing. The operation verifies formulas and performs at most one exact compensation write; it does not claim values are fresh. Use gsheets_read_range with FORMULA to inspect first. It is destructive and non-idempotent. Example: {\"spreadsheet\": \"<id-or-url>\", \"range\": \"Comps!B2:H20\"}.",
+      "execution": null,
+      "icons": null,
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "range": {
+            "description": "A1 notation including the tab when ambiguity is possible.",
+            "examples": [
+              "Sheet1!A1:D20"
+            ],
+            "maxLength": 1024,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Range",
+            "type": "string"
+          },
+          "spreadsheet": {
+            "description": "Google Sheets spreadsheet ID or strict docs.google.com Sheets URL.",
+            "examples": [
+              "1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789"
+            ],
+            "maxLength": 2048,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Spreadsheet",
+            "type": "string"
+          }
+        },
+        "required": [
+          "spreadsheet",
+          "range"
+        ],
+        "title": "RecalculateRangeInput",
+        "type": "object"
+      },
+      "name": "gsheets_recalculate_range",
+      "outputSchema": {
+        "$defs": {
+          "CopyProgress": {
+            "additionalProperties": false,
+            "properties": {
+              "active_tab": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Active Tab"
+              },
+              "active_tab_state": {
+                "enum": [
+                  "not_started",
+                  "uncertain",
+                  "confirmed"
+                ],
+                "title": "Active Tab State",
+                "type": "string"
+              },
+              "confirmed_tabs": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Confirmed Tabs",
+                "type": "array"
+              },
+              "destination_spreadsheet": {
+                "title": "Destination Spreadsheet",
+                "type": "string"
+              },
+              "destination_url": {
+                "title": "Destination Url",
+                "type": "string"
+              },
+              "finalization_state": {
+                "enum": [
+                  "not_started",
+                  "uncertain",
+                  "confirmed"
+                ],
+                "title": "Finalization State",
+                "type": "string"
+              },
+              "kind": {
+                "const": "copy_progress",
+                "default": "copy_progress",
+                "title": "Kind",
+                "type": "string"
+              },
+              "remaining_tabs": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Remaining Tabs",
+                "type": "array"
+              }
+            },
+            "required": [
+              "kind",
+              "destination_spreadsheet",
+              "destination_url",
+              "confirmed_tabs",
+              "active_tab",
+              "active_tab_state",
+              "remaining_tabs",
+              "finalization_state"
+            ],
+            "title": "CopyProgress",
+            "type": "object"
+          },
+          "ErrorDetail_RecalculateRangeInput_": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "title": "Code",
+                "type": "string"
+              },
+              "incident_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Incident Id"
+              },
+              "message": {
+                "title": "Message",
+                "type": "string"
+              },
+              "outcome": {
+                "$ref": "#/$defs/OperationOutcome"
+              },
+              "recovery": {
+                "anyOf": [
+                  {
+                    "discriminator": {
+                      "mapping": {
+                        "copy_progress": "#/$defs/CopyProgress",
+                        "range_state": "#/$defs/RangeRecovery"
+                      },
+                      "propertyName": "kind"
+                    },
+                    "oneOf": [
+                      {
+                        "$ref": "#/$defs/CopyProgress"
+                      },
+                      {
+                        "$ref": "#/$defs/RangeRecovery"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Recovery"
+              },
+              "retry": {
+                "$ref": "#/$defs/RetryInstruction"
+              },
+              "validation": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/ValidationDetails_RecalculateRangeInput_"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "outcome",
+              "retry",
+              "validation",
+              "recovery",
+              "incident_id"
+            ],
+            "title": "ErrorDetail[RecalculateRangeInput]",
+            "type": "object"
+          },
+          "OperationOutcome": {
+            "additionalProperties": false,
+            "properties": {
+              "mutation_may_have_occurred": {
+                "title": "Mutation May Have Occurred",
+                "type": "boolean"
+              },
+              "phase": {
+                "title": "Phase",
+                "type": "string"
+              },
+              "state": {
+                "enum": [
+                  "not_started",
+                  "unchanged",
+                  "uncertain",
+                  "partial",
+                  "restored"
+                ],
+                "title": "State",
+                "type": "string"
+              }
+            },
+            "required": [
+              "state",
+              "phase",
+              "mutation_may_have_occurred"
+            ],
+            "title": "OperationOutcome",
+            "type": "object"
+          },
+          "RangeRecovery": {
+            "additionalProperties": false,
+            "properties": {
+              "compensation_attempted": {
+                "title": "Compensation Attempted",
+                "type": "boolean"
+              },
+              "compensation_verified": {
+                "title": "Compensation Verified",
+                "type": "boolean"
+              },
+              "formula_cell_count": {
+                "title": "Formula Cell Count",
+                "type": "integer"
+              },
+              "kind": {
+                "const": "range_state",
+                "default": "range_state",
+                "title": "Kind",
+                "type": "string"
+              },
+              "range": {
+                "title": "Range",
+                "type": "string"
+              },
+              "spreadsheet": {
+                "title": "Spreadsheet",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "spreadsheet",
+              "range",
+              "formula_cell_count",
+              "compensation_attempted",
+              "compensation_verified"
+            ],
+            "title": "RangeRecovery",
+            "type": "object"
+          },
+          "RecalculateRangeError": {
+            "additionalProperties": false,
+            "properties": {
+              "error": {
+                "$ref": "#/$defs/ErrorDetail_RecalculateRangeInput_"
+              },
+              "operation": {
+                "const": "gsheets_recalculate_range",
+                "default": "gsheets_recalculate_range",
+                "title": "Operation",
+                "type": "string"
+              },
+              "status": {
+                "const": "error",
+                "default": "error",
+                "title": "Status",
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "operation",
+              "error"
+            ],
+            "title": "RecalculateRangeError",
+            "type": "object"
+          },
+          "RecalculateRangeInput": {
+            "additionalProperties": false,
+            "properties": {
+              "range": {
+                "description": "A1 notation including the tab when ambiguity is possible.",
+                "examples": [
+                  "Sheet1!A1:D20"
+                ],
+                "maxLength": 1024,
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Range",
+                "type": "string"
+              },
+              "spreadsheet": {
+                "description": "Google Sheets spreadsheet ID or strict docs.google.com Sheets URL.",
+                "examples": [
+                  "1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789"
+                ],
+                "maxLength": 2048,
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Spreadsheet",
+                "type": "string"
+              }
+            },
+            "required": [
+              "spreadsheet",
+              "range"
+            ],
+            "title": "RecalculateRangeInput",
+            "type": "object"
+          },
+          "RecalculateRangeSuccess": {
+            "additionalProperties": false,
+            "properties": {
+              "cell_count": {
+                "title": "Cell Count",
+                "type": "integer"
+              },
+              "formulas_verified": {
+                "title": "Formulas Verified",
+                "type": "boolean"
+              },
+              "operation": {
+                "const": "gsheets_recalculate_range",
+                "default": "gsheets_recalculate_range",
+                "title": "Operation",
+                "type": "string"
+              },
+              "range": {
+                "title": "Range",
+                "type": "string"
+              },
+              "recovery_performed": {
+                "title": "Recovery Performed",
+                "type": "boolean"
+              },
+              "spreadsheet": {
+                "title": "Spreadsheet",
+                "type": "string"
+              },
+              "status": {
+                "const": "ok",
+                "default": "ok",
+                "title": "Status",
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "operation",
+              "spreadsheet",
+              "range",
+              "cell_count",
+              "recovery_performed",
+              "formulas_verified"
+            ],
+            "title": "RecalculateRangeSuccess",
+            "type": "object"
+          },
+          "RetryInstruction": {
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "title": "Action",
+                "type": "string"
+              },
+              "automatic": {
+                "title": "Automatic",
+                "type": "boolean"
+              },
+              "retry_after_seconds": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Retry After Seconds"
+              },
+              "safe": {
+                "title": "Safe",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "safe",
+              "automatic",
+              "action",
+              "retry_after_seconds"
+            ],
+            "title": "RetryInstruction",
+            "type": "object"
+          },
+          "ValidationDetails_RecalculateRangeInput_": {
+            "additionalProperties": false,
+            "properties": {
+              "allowed_fields": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Allowed Fields",
+                "type": "array"
+              },
+              "example_arguments": {
+                "$ref": "#/$defs/RecalculateRangeInput"
+              },
+              "issues": {
+                "items": {
+                  "$ref": "#/$defs/ValidationIssue"
+                },
+                "title": "Issues",
+                "type": "array"
+              },
+              "required_fields": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Required Fields",
+                "type": "array"
+              }
+            },
+            "required": [
+              "issues",
+              "allowed_fields",
+              "required_fields",
+              "example_arguments"
+            ],
+            "title": "ValidationDetails[RecalculateRangeInput]",
+            "type": "object"
+          },
+          "ValidationIssue": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "enum": [
+                  "unknown_field",
+                  "required_field",
+                  "invalid_type",
+                  "invalid_value"
+                ],
+                "title": "Code",
+                "type": "string"
+              },
+              "message": {
+                "title": "Message",
+                "type": "string"
+              },
+              "path": {
+                "title": "Path",
+                "type": "string"
+              }
+            },
+            "required": [
+              "path",
+              "code",
+              "message"
+            ],
+            "title": "ValidationIssue",
+            "type": "object"
+          }
+        },
+        "discriminator": {
+          "mapping": {
+            "error": "#/$defs/RecalculateRangeError",
+            "ok": "#/$defs/RecalculateRangeSuccess"
+          },
+          "propertyName": "status"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/RecalculateRangeSuccess"
+          },
+          {
+            "$ref": "#/$defs/RecalculateRangeError"
+          }
+        ],
+        "type": "object"
+      },
+      "title": "Recalculate a formula range"
+    }
+  ]
+}
