@@ -53,9 +53,7 @@ def test_capabilities_json_is_credential_free_and_mode_specific() -> None:
     local_environment.update(
         {
             "GSHEETS_TOKEN_MODE": "local",
-            "GOOGLE_CREDENTIALS_FILE": "/definitely/not/present.json",
-            "GOOGLE_TOKEN_FILE": "/definitely/not/present.pickle",
-            "GSHEETS_HEADLESS": "1",
+            "GOOGLE_ACCOUNTS_DIR": "/definitely/not/present",
         }
     )
     broker_environment = dict(local_environment)
@@ -70,7 +68,8 @@ def test_capabilities_json_is_credential_free_and_mode_specific() -> None:
     assert local_result.stderr == broker_result.stderr == ""
     local = json.loads(local_result.stdout)
     broker = json.loads(broker_result.stdout)
-    assert (local["package_version"], local["contract_version"]) == (version("gsheets-mcp"), "1.0")
+    assert (local["package_version"], local["contract_version"]) == (version("gsheets-mcp"), "1.1")
+    assert broker["contract_version"] == "1.0"
     assert local["mode"] == "local"
     assert local["tool_count"] == 9
     assert broker["mode"] == "broker"
@@ -80,7 +79,10 @@ def test_capabilities_json_is_credential_free_and_mode_specific() -> None:
         tool["name"] for tool in broker["tools"]
     }
     assert all(
-        tool["_meta"]["gsheets/contractVersion"] == "1.0" for tool in local["tools"]
+        tool["_meta"]["gsheets/contractVersion"] == "1.1" for tool in local["tools"]
+    )
+    assert all(
+        tool["_meta"]["gsheets/contractVersion"] == "1.0" for tool in broker["tools"]
     )
 
 

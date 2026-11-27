@@ -667,8 +667,10 @@ def _registry_issue(root: Path, rule_id: str, tool: str, message: str) -> Issue:
 def _object_schemas_without_closed_world(schema: object, path: str = "$") -> list[str]:
     failures: list[str] = []
     if isinstance(schema, dict):
+        # A union is closed by its object variants, not by the composition root.
         if (
             schema.get("type") == "object"
+            and "oneOf" not in schema
             and schema.get("additionalProperties") is not False
         ):
             failures.append(path)
@@ -714,13 +716,17 @@ def lint_live_registry(root: Path) -> list[Issue]:
             )
         ]
 
-    if package.__version__ != "1.0.0" or package.CONTRACT_VERSION != "1.0":
+    expected_contracts = {"broker": "1.0", "local": "1.1"}
+    if (
+        package.__version__ != "1.1.0"
+        or package.CONTRACT_VERSIONS != expected_contracts
+    ):
         issues.append(
             _registry_issue(
                 root,
                 "R-002",
                 "registry",
-                "package version must be 1.0.0 and wire contract must be 1.0",
+                "package version must be 1.1.0 with wire contracts broker 1.0 and local 1.1",
             )
         )
 
@@ -764,6 +770,25 @@ def lint_live_registry(root: Path) -> list[Issue]:
                 root, "R-006", "registry", "removed tool names remain executable"
             )
         )
+
+    for mode, specs, takes_account in (
+        ("local", local_specs, True),
+        ("broker", broker_specs, False),
+    ):
+        for spec in specs:
+            if ("account" in spec.input_model.model_fields) is not takes_account or (
+                spec.contract_version != expected_contracts[mode]
+            ):
+                issues.append(
+                    _registry_issue(
+                        root,
+                        "R-017",
+                        spec.name,
+                        f"{mode} mode must "
+                        f"{'advertise' if takes_account else 'not advertise'} "
+                        f"account and carry contract {expected_contracts[mode]}",
+                    )
+                )
 
     for spec in local_specs:
         definition = spec.definition()
@@ -866,13 +891,13 @@ def lint_live_registry(root: Path) -> list[Issue]:
             )
         )
     else:
-        if project.get("version") != "1.0.0":
+        if project.get("version") != "1.1.0":
             issues.append(
                 _registry_issue(
-                    root, "R-015", "package", "pyproject version must be 1.0.0"
+                    root, "R-015", "package", "pyproject version must be 1.1.0"
                 )
             )
-        for dependency in {"mcp>=1.26.0,<2", "pydantic>=2.12,<3"}:
+        for dependency in {"mcp>=1.30.0,<2", "pydantic>=2.12.5,<3"}:
             if dependency not in dependencies:
                 issues.append(
                     _registry_issue(

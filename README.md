@@ -1,7 +1,8 @@
 # gsheets-mcp
 
-A strict, agent-friendly MCP server for Google Sheets. Version `1.0.0` exposes
-wire contract `1.0` through one explicit CLI and direct structured results.
+A strict, agent-friendly MCP server for Google Sheets. Version `1.1.0` exposes
+one explicit CLI and direct structured results. Broker mode speaks wire contract
+`1.0`, unchanged; local mode speaks `1.1`, which adds account selection.
 
 ## Tool contract
 
@@ -26,6 +27,38 @@ including the tab (for example, `Comps!A1:H20`).
 Inputs are closed-world, strictly typed JSON. Unknown fields—including plausible
 fields such as `dry_run` and `idempotency_key`—are rejected. `values` must be a
 non-empty two-dimensional JSON array, not a JSON-encoded string.
+
+### Accounts (local mode, contract 1.1)
+
+A local server can hold several signed-in Google accounts. Every local tool
+takes an optional `account`, the account's email address; omit it for the
+default account. Every success includes the `account` it acted on. Search also
+lists `other_accounts` it did not cover and, when it found nothing,
+`other_accounts_with_matches`: the other accounts where the same search finds
+spreadsheets.
+
+A call never crosses accounts on its own. When a spreadsheet is not in the
+chosen account but is in another signed-in one, the call fails with
+`spreadsheet_in_other_account` and a message naming the account to repeat it
+with. An unknown account fails with `account_not_signed_in`, and an `account`
+that is not an email address fails validation. Both list the signed-in
+accounts; names such as `personal` or `all` are not accepted.
+
+Local mode is more forgiving than broker mode in what it accepts and more
+specific in what it reports:
+
+- Search matches title words in any order, newest first. Up to five titles
+  holding most of the words follow the full matches.
+- `spreadsheet` also accepts `drive.google.com/file/d/<id>` links and links
+  pasted without `https://`.
+- A range that names a missing tab fails with `invalid_range`, which lists
+  the tabs.
+- A spreadsheet that no signed-in account can see is reported with the
+  accounts that were checked.
+- Argument errors name the allowed values.
+
+Broker mode has no `account`: a broker session already is one user's account,
+and its tools reject the field like any other unknown one.
 
 ## Results and failures
 
@@ -94,21 +127,26 @@ The bare command prints help and exits. Only `gsheets-mcp serve` starts the stdi
 protocol server, and stdout is reserved for MCP frames while it runs. Discovery
 and capabilities inspection do not load credentials.
 
-## Local OAuth mode
+## Local mode
 
-Local mode is the default. Save the OAuth desktop client JSON as
-`drive_credentials.json` in the repository root, or set
-`GOOGLE_CREDENTIALS_FILE`. The token cache defaults to `token.pickle`; override
-it with `GOOGLE_TOKEN_FILE`. Both files are ignored by Git.
+Local mode is the default. It reads the shared Google sign-in store that the
+other Google MCP servers on this machine use: `~/.config/google-accounts`
+(override with `GOOGLE_ACCOUNTS_DIR`), holding one `<email>.json` token per
+account and the default account's email in `default`
+(`GOOGLE_DEFAULT_ACCOUNT` overrides it for one process).
 
-Run interactive consent once from a trusted local terminal:
+This server only reads that store. It never opens a browser and never writes a
+token. Sign an account in, or widen its permissions, with the login command
+that ships with `drive-mcp` and `gmail-mcp`, from either checkout:
 
 ```bash
-venv/bin/python -c 'from gsheets_mcp.sheets_client import authenticate; authenticate()'
+venv/bin/python -m src.google_accounts login you@example.com
 ```
 
-Set `GSHEETS_HEADLESS=1` in non-interactive environments so missing consent fails
-closed. A local MCP configuration uses the installed console script explicitly:
+A missing sign-in, a missing permission or an expired one fails closed with
+`local_credentials_missing`, `local_consent_incomplete` or
+`local_credentials_expired`. A local MCP configuration uses the installed
+console script explicitly:
 
 ```json
 {

@@ -15,6 +15,7 @@ from pydantic import (
     StrictStr,
     Strict,
     TypeAdapter,
+    create_model,
     field_validator,
 )
 
@@ -425,4 +426,104 @@ ERROR_MODELS: dict[str, type[ErrorEnvelope]] = {
     "gsheets_search_spreadsheets": SearchSpreadsheetsError,
     "gsheets_clear_range": ClearRangeError,
     "gsheets_recalculate_range": RecalculateRangeError,
+}
+
+
+# ---------------------------------------------------------------------------
+# Local mode, wire contract 1.1.
+#
+# A local server can hold several signed-in Google accounts, so every tool
+# takes an optional ``account`` and every success names the account it acted
+# on. Broker mode keeps the 1.0 objects above byte-for-byte: a broker session
+# already is one user's account, and advertising ``account`` there would
+# overstate what it can do.
+# ---------------------------------------------------------------------------
+
+AccountEmail = Annotated[
+    StrictStr,
+    Field(min_length=3, max_length=254, pattern=r"^\S+@\S+$"),
+]
+
+SUCCESS_MODELS: dict[str, type[StrictModel]] = {
+    "gsheets_list_tabs": ListTabsSuccess,
+    "gsheets_read_range": ReadRangeSuccess,
+    "gsheets_write_range": WriteRangeSuccess,
+    "gsheets_append_rows": AppendRowsSuccess,
+    "gsheets_create_spreadsheet": CreateSpreadsheetSuccess,
+    "gsheets_copy_spreadsheet": CopySpreadsheetSuccess,
+    "gsheets_search_spreadsheets": SearchSpreadsheetsSuccess,
+    "gsheets_clear_range": ClearRangeSuccess,
+    "gsheets_recalculate_range": RecalculateRangeSuccess,
+}
+
+
+def _local_input(model: type[StrictModel]) -> type[StrictModel]:
+    return create_model(
+        f"Local{model.__name__}",
+        __base__=model,
+        account=(
+            AccountEmail | None,
+            Field(
+                default=None,
+                description=(
+                    "Email of the signed-in Google account to act on. "
+                    "Omit for the default account."
+                ),
+                examples=["user@example.com"],
+            ),
+        ),
+    )
+
+
+def _local_success(name: str, model: type[StrictModel]) -> type[StrictModel]:
+    fields: dict = {
+        "account": (
+            StrictStr,
+            Field(description="Email of the account the call acted on."),
+        )
+    }
+    if name == "gsheets_search_spreadsheets":
+        fields["other_accounts"] = (
+            list[StrictStr],
+            Field(
+                description=(
+                    "Signed-in accounts this search did not cover; repeat the "
+                    "search with one of them as account to look there."
+                )
+            ),
+        )
+        fields["other_accounts_with_matches"] = (
+            list[StrictStr],
+            Field(
+                description=(
+                    "Checked only when this search found nothing: the other "
+                    "signed-in accounts where the same search finds spreadsheets. "
+                    "Repeat the search with one of them as account to see them; "
+                    "empty when results is not empty."
+                )
+            ),
+        )
+    return create_model(f"Local{model.__name__}", __base__=model, **fields)
+
+
+def _local_error(name: str, input_model: type[StrictModel]) -> type[ErrorEnvelope]:
+    return create_model(
+        f"Local{ERROR_MODELS[name].__name__}",
+        __base__=ErrorEnvelope[input_model],
+        operation=(Literal[name], name),
+    )
+
+
+LOCAL_INPUT_MODELS: dict[str, type[StrictModel]] = {
+    name: _local_input(model) for name, model in INPUT_MODELS.items()
+}
+LOCAL_SUCCESS_MODELS: dict[str, type[StrictModel]] = {
+    name: _local_success(name, model) for name, model in SUCCESS_MODELS.items()
+}
+LOCAL_ERROR_MODELS: dict[str, type[ErrorEnvelope]] = {
+    name: _local_error(name, model) for name, model in LOCAL_INPUT_MODELS.items()
+}
+LOCAL_RESULT_ADAPTERS: dict[str, TypeAdapter] = {
+    name: _result_adapter(LOCAL_SUCCESS_MODELS[name], LOCAL_ERROR_MODELS[name])
+    for name in INPUT_MODELS
 }

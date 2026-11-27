@@ -3,27 +3,29 @@
 import json
 import math
 import os
-import pickle
 import re
 import time
+from collections.abc import Callable
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib import error as urllib_error
 from urllib import request as urllib_request
-from urllib.parse import urljoin, urlparse
+from urllib.parse import parse_qs, urljoin, urlparse
 
 import google_auth_httplib2
 from google.auth.credentials import Credentials as GoogleAuthCredentials
 from google.auth.transport.requests import Request as GoogleAuthRequest
-from google_auth_oauthlib.flow import InstalledAppFlow
+from google.oauth2.credentials import Credentials as OAuthCredentials
 from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError as HttpError
 from googleapiclient.http import build_http
 
-SCOPES = [
+SHEETS_SCOPE = "https://www.googleapis.com/auth/spreadsheets"
+# Either Drive scope lets local-mode search list spreadsheets.
+DRIVE_SCOPES = (
+    "https://www.googleapis.com/auth/drive",
     "https://www.googleapis.com/auth/drive.readonly",
-    "https://www.googleapis.com/auth/spreadsheets",
-]
+)
 
 GOOGLE_SHEET_MIME = "application/vnd.google-apps.spreadsheet"
 SPREADSHEET_ID_PATTERN = re.compile(r"^[A-Za-z0-9_-]{20,}$")
@@ -47,14 +49,17 @@ VALID_DATETIME_RENDER_OPTIONS = {
     "FORMATTED_STRING",
 }
 
-BASE_DIR = Path(__file__).resolve().parents[2]
-CREDENTIALS_FILE = Path(
-    os.environ.get("GOOGLE_CREDENTIALS_FILE") or BASE_DIR / "drive_credentials.json"
-)
-TOKEN_FILE = Path(os.environ.get("GOOGLE_TOKEN_FILE") or BASE_DIR / "token.pickle")
+# Local mode reads the shared Google sign-in store: one <email>.json token per
+# signed-in account, with the default account's email in the `default` file.
+# The login command that ships with drive-mcp and gmail-mcp writes the store;
+# this server only reads it and never opens a browser.
+ACCOUNTS_DIR = Path(
+    os.environ.get("GOOGLE_ACCOUNTS_DIR") or Path.home() / ".config" / "google-accounts"
+).expanduser()
 
 _cached_creds = None
 _cached_broker_expires_at = 0
+_local_creds: dict[str, OAuthCredentials] = {}
 
 
 class SheetsClientError(RuntimeError):
@@ -225,46 +230,130 @@ class BrokerCredentials(GoogleAuthCredentials):
         _cached_broker_expires_at = expires_at
 
 
-def _get_missing_scopes(creds) -> list[str]:
-    """Return required scopes that are missing from credentials."""
-    granted = set()
-    if getattr(creds, "scopes", None):
-        granted.update(creds.scopes)
-    if getattr(creds, "granted_scopes", None):
-        granted.update(creds.granted_scopes)
-    return [scope for scope in SCOPES if scope not in granted]
+def _local_account_error(
+    code: str, message: str, *, action: str = "sign_in_google_account"
+) -> SheetsClientError:
+    return SheetsClientError(
+        code,
+        message,
+        outcome_state="not_started",
+        phase="local_credentials",
+        mutation_may_have_occurred=False,
+        retry_safe=action == "use_signed_in_account",
+        retry_automatic=False,
+        retry_action=action,
+    )
 
 
-def _run_installed_app_flow():
-    """Run local-dev interactive consent; never called by broker mode."""
-    if os.environ.get("GSHEETS_HEADLESS") == "1":
-        raise SheetsClientError(
-            "interactive_consent_disabled",
-            "Interactive Google consent is disabled in headless mode.",
-            outcome_state="not_started",
-            phase="local_credentials",
-            mutation_may_have_occurred=False,
-            retry_safe=False,
-            retry_automatic=False,
-            retry_action="complete_local_consent",
-        )
-    if not CREDENTIALS_FILE.exists():
-        raise SheetsClientError(
+# How the user signs an account in or widens its permissions. This server only
+# reads the shared store, so every sign-in error ends with this.
+LOGIN_HINT = (
+    "To sign an account in, the user runs the login command that ships with "
+    "drive-mcp and gmail-mcp, from either checkout: "
+    "venv/bin/python -m src.google_accounts login {email}. "
+    "This server never opens a browser."
+)
+_DEFAULT_SOURCE = "GOOGLE_DEFAULT_ACCOUNT or the sign-in store's default file"
+
+
+def signed_in_accounts() -> list[str]:
+    """Emails with a token in the shared sign-in store."""
+    return sorted(path.stem for path in ACCOUNTS_DIR.glob("*@*.json"))
+
+
+def account_choices() -> str:
+    """The signed-in accounts as text, the default one marked."""
+    try:
+        default = resolve_account(None)
+    except SheetsClientError:
+        default = None
+    return ", ".join(
+        f"{email} (default)" if email == default else email
+        for email in signed_in_accounts()
+    )
+
+
+def resolve_account(account: str | None = None) -> str:
+    """Return the signed-in account for a request; the default when omitted."""
+    known = signed_in_accounts()
+    requested = (account or "").strip()
+    wanted = requested or (os.environ.get("GOOGLE_DEFAULT_ACCOUNT") or "").strip()
+    if not wanted:
+        default_file = ACCOUNTS_DIR / "default"
+        if default_file.exists():
+            wanted = default_file.read_text(encoding="utf-8").strip()
+    for email in known:
+        if email.lower() == wanted.lower():
+            return email
+    if not known:
+        raise _local_account_error(
             "local_credentials_missing",
-            "Google OAuth desktop credentials are not configured.",
-            outcome_state="not_started",
-            phase="local_credentials",
-            mutation_may_have_occurred=False,
-            retry_safe=False,
-            retry_automatic=False,
-            retry_action="configure_google_credentials",
+            "No Google account is signed in for local mode. "
+            + LOGIN_HINT.format(email="<email>"),
         )
-    flow = InstalledAppFlow.from_client_secrets_file(str(CREDENTIALS_FILE), SCOPES)
-    return flow.run_local_server(port=0)
+    listed = ", ".join(known)
+    # Name the valid choices, never the submitted value.
+    if requested:
+        message = (
+            f"The requested Google account is not signed in. Signed-in accounts: {listed}."
+        )
+    elif wanted:
+        message = (
+            f"The default Google account ({_DEFAULT_SOURCE}) is not signed in. "
+            f"Pass account as one of the signed-in accounts: {listed}."
+        )
+    else:
+        message = (
+            f"No default Google account is set ({_DEFAULT_SOURCE}). "
+            f"Pass account as one of the signed-in accounts: {listed}."
+        )
+    raise _local_account_error(
+        "account_not_signed_in", message, action="use_signed_in_account"
+    )
 
 
-def _get_credentials():
-    """Load, refresh, or create OAuth credentials with required scopes."""
+def other_accounts(account: str | None = None) -> list[str]:
+    """Signed-in accounts other than the requested one."""
+    chosen = resolve_account(account)
+    return [email for email in signed_in_accounts() if email != chosen]
+
+
+def _local_credentials(account: str | None, *, drive: bool) -> OAuthCredentials:
+    email = resolve_account(account)
+    hint = LOGIN_HINT.format(email=email)
+    creds = _local_creds.get(email)
+    if creds is None:
+        try:
+            creds = OAuthCredentials.from_authorized_user_file(
+                str(ACCOUNTS_DIR / f"{email}.json")
+            )
+        except Exception:
+            raise _local_account_error(
+                "local_credentials_missing",
+                f"The stored sign-in for {email} could not be read. {hint}",
+            ) from None
+        _local_creds[email] = creds
+    granted = set(creds.scopes or [])
+    if SHEETS_SCOPE not in granted or (drive and not granted.intersection(DRIVE_SCOPES)):
+        raise _local_account_error(
+            "local_consent_incomplete",
+            f"{email} has not granted the permissions this tool needs; signing it "
+            f"in again grants them. {hint}",
+        )
+    if not creds.valid:
+        try:
+            creds.refresh(GoogleAuthRequest())
+        except Exception:
+            raise _local_account_error(
+                "local_credentials_expired",
+                f"The sign-in for {email} has expired and could not be refreshed; "
+                f"it needs to be signed in again. {hint}",
+            ) from None
+    return creds
+
+
+def _get_credentials(account: str | None = None, *, drive: bool = False):
+    """Return broker credentials, or the signed-in account's in local mode."""
     global _cached_creds, _cached_broker_expires_at
 
     if is_broker_mode():
@@ -277,44 +366,18 @@ def _get_credentials():
             _cached_creds.refresh(None)
         return _cached_creds
 
-    creds = _cached_creds
-    if creds is None and TOKEN_FILE.exists():
-        with open(TOKEN_FILE, "rb") as token_file:
-            creds = pickle.load(token_file)
-
-    missing_scopes = _get_missing_scopes(creds) if creds else []
-    if missing_scopes:
-        creds = None
-        _cached_creds = None
-        if TOKEN_FILE.exists():
-            TOKEN_FILE.unlink()
-
-    should_save_token = False
-    if not creds or not creds.valid:
-        if creds and creds.expired and creds.refresh_token:
-            creds.refresh(GoogleAuthRequest())
-            should_save_token = True
-        else:
-            creds = _run_installed_app_flow()
-            should_save_token = True
-
-    if should_save_token:
-        with open(TOKEN_FILE, "wb") as token_file:
-            pickle.dump(creds, token_file)
-
-    _cached_creds = creds
-    return creds
+    return _local_credentials(account, drive=drive)
 
 
-def authenticate():
-    """Authenticate with Google Drive API and return a service object."""
-    creds = _get_credentials()
+def authenticate(account: str | None = None):
+    """Return a Google Drive service for local-mode spreadsheet search."""
+    creds = _get_credentials(account, drive=True)
     return build("drive", "v3", credentials=creds)
 
 
-def get_sheets_service():
-    """Authenticate with Google Sheets API and return a service object."""
-    creds = _get_credentials()
+def get_sheets_service(account: str | None = None):
+    """Return a Google Sheets service for the session or signed-in account."""
+    creds = _get_credentials(account)
     if is_broker_mode():
         authed_http = google_auth_httplib2.AuthorizedHttp(
             creds,
@@ -325,44 +388,143 @@ def get_sheets_service():
     return build("sheets", "v4", credentials=creds)
 
 
-def parse_spreadsheet_reference(spreadsheet: str) -> str:
-    """Parse a strict Sheets URL or ID without loading credentials."""
+def raise_if_in_other_account(spreadsheet_id: str, account: str | None) -> None:
+    """Point at the signed-in account that holds a spreadsheet the chosen one lacks.
+
+    Local mode never crosses accounts on its own; a miss in the chosen account
+    becomes an error naming the account to repeat the call with.
+    """
+    chosen = resolve_account(account)
+    for other in other_accounts(chosen):
+        try:
+            get_sheets_service(other).spreadsheets().get(
+                spreadsheetId=spreadsheet_id, fields="spreadsheetId"
+            ).execute()
+        except Exception:
+            continue
+        raise SheetsClientError(
+            "spreadsheet_in_other_account",
+            f"The spreadsheet is not in {chosen}; it is in {other}. "
+            f"Repeat the call with account set to {other}.",
+            outcome_state="not_started",
+            phase="verify_spreadsheet",
+            mutation_may_have_occurred=False,
+            retry_safe=True,
+            retry_automatic=False,
+            retry_action="retry_with_other_account",
+        )
+
+
+def not_visible_error(error: SheetsClientError, account: str | None) -> SheetsClientError:
+    """Restate a miss that no signed-in account can see, naming the accounts checked."""
+    chosen = resolve_account(account)
+    others = other_accounts(chosen)
+    checked = chosen + (" or to " + ", ".join(others) if others else "")
+    if error.code == "google_api_forbidden":
+        message = (
+            f"This spreadsheet is not shared with {checked}. Ask its owner to share "
+            "it with one of these accounts, or check the ID."
+        )
+    else:
+        message = (
+            f"No spreadsheet with this ID is visible to {checked}. Titles and Google "
+            "Docs or Drive file IDs are not spreadsheet IDs; find the spreadsheet "
+            "with gsheets_search_spreadsheets."
+        )
+    return SheetsClientError(error.code, message, **error.details)
+
+
+# Local mode also takes Drive file links and links pasted without https://.
+DRIVE_FILE_PATH_PATTERN = re.compile(r"^/file/d/([A-Za-z0-9_-]+)(?:/(?:view|edit))?/?$")
+OTHER_EDITOR_PATH_PATTERN = re.compile(r"^/(?:document|presentation|forms)/")
+
+
+def _reference_error(message: str) -> SheetsClientError:
+    return SheetsClientError(
+        "invalid_spreadsheet_reference",
+        message,
+        outcome_state="not_started",
+        phase="reference_validation",
+        mutation_may_have_occurred=False,
+        retry_safe=True,
+        retry_action="correct_arguments",
+    )
+
+
+def _plain_https(parsed) -> bool:
+    """An https URL with no user, password or port."""
+    try:
+        port = parsed.port
+    except ValueError:
+        return False
+    return (
+        parsed.scheme == "https"
+        and parsed.username is None
+        and parsed.password is None
+        and port is None
+    )
+
+
+def _local_reference(value: str) -> str:
+    """Reduce a Drive file link to its ID and add a missing https://."""
+    if value.lower().startswith(("docs.google.com/", "drive.google.com/")):
+        value = "https://" + value
+    parsed = urlparse(value)
+    if not _plain_https(parsed):
+        return value
+    if parsed.hostname == "docs.google.com" and OTHER_EDITOR_PATH_PATTERN.match(
+        parsed.path
+    ):
+        raise _reference_error(
+            "This is a Google Docs, Slides or Forms link, not a spreadsheet; read it "
+            "with drive-mcp's gdrive_read_file."
+        )
+    if parsed.hostname == "drive.google.com":
+        file_match = DRIVE_FILE_PATH_PATTERN.fullmatch(parsed.path)
+        if file_match:
+            return file_match.group(1)
+        ids = parse_qs(parsed.query).get("id", [])
+        if parsed.path.rstrip("/") == "/open" and len(ids) == 1:
+            return ids[0]
+    return value
+
+
+_LOCAL_REFERENCE_FORMS = (
+    "Provide a spreadsheet ID, an https://docs.google.com/spreadsheets/d/<id> link, "
+    "or a drive.google.com/file/d/<id> link"
+)
+
+
+def parse_spreadsheet_reference(spreadsheet: str, *, local: bool = False) -> str:
+    """Parse a strict Sheets URL or ID without loading credentials.
+
+    Local mode also accepts drive.google.com file links and links without
+    https://, and names the accepted forms when it refuses one.
+    """
     value = spreadsheet.strip()
+    if local:
+        value = _local_reference(value)
     parsed = urlparse(value)
     if parsed.scheme or parsed.netloc:
         path_match = SPREADSHEET_URL_PATH_PATTERN.fullmatch(parsed.path)
-        try:
-            port = parsed.port
-        except ValueError:
-            port = -1
         if (
-            parsed.scheme != "https"
+            not _plain_https(parsed)
             or parsed.hostname != "docs.google.com"
-            or parsed.username is not None
-            or parsed.password is not None
-            or port is not None
             or path_match is None
         ):
-            raise SheetsClientError(
-                "invalid_spreadsheet_reference",
-                "Provide a Google Sheets spreadsheet ID or a strict docs.google.com Sheets URL.",
-                outcome_state="not_started",
-                phase="reference_validation",
-                mutation_may_have_occurred=False,
-                retry_safe=True,
-                retry_action="correct_arguments",
+            raise _reference_error(
+                f"{_LOCAL_REFERENCE_FORMS}."
+                if local
+                else "Provide a Google Sheets spreadsheet ID or a strict docs.google.com Sheets URL."
             )
         value = path_match.group(1)
 
     if not SPREADSHEET_ID_PATTERN.fullmatch(value):
-        raise SheetsClientError(
-            "invalid_spreadsheet_reference",
-            "Provide a Google Sheets spreadsheet ID or a strict docs.google.com Sheets URL; titles are not accepted.",
-            outcome_state="not_started",
-            phase="reference_validation",
-            mutation_may_have_occurred=False,
-            retry_safe=True,
-            retry_action="correct_arguments",
+        raise _reference_error(
+            f"{_LOCAL_REFERENCE_FORMS}; titles are not accepted. Find a spreadsheet "
+            "by title with gsheets_search_spreadsheets."
+            if local
+            else "Provide a Google Sheets spreadsheet ID or a strict docs.google.com Sheets URL; titles are not accepted."
         )
     return value
 
@@ -564,6 +726,59 @@ def create_spreadsheet(sheets_service, title: str) -> dict:
 def _http_status(error: Exception) -> int | None:
     status = getattr(getattr(error, "resp", None), "status", None)
     return status if isinstance(status, int) else None
+
+
+def is_range_rejection(error: Exception) -> bool:
+    """Whether Google refused a range that is not A1 notation or names no tab."""
+    if _http_status(error) != 400:
+        return False
+    content = getattr(error, "content", b"")
+    if isinstance(content, bytes):
+        content = content.decode("utf-8", errors="ignore")
+    detail = f"{getattr(error, 'reason', '')} {content}"
+    return "Unable to parse range" in detail
+
+
+def _a1_tab(title: str) -> str:
+    """A tab title as written in A1 notation."""
+    plain = re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", title) and not re.fullmatch(
+        r"[A-Za-z]{1,3}[0-9]+", title
+    )
+    return title if plain else "'" + title.replace("'", "''") + "'"
+
+
+# A range error lists at most this many tab titles.
+MAX_LISTED_TABS = 30
+
+
+def invalid_range_error(
+    sheets_service, spreadsheet_id: str, *, phase: str
+) -> SheetsClientError:
+    """A range Google refused, explained with the spreadsheet's tab titles.
+
+    Google applied nothing, so the call is safe to repeat with a corrected range.
+    The submitted range is not repeated back.
+    """
+    try:
+        titles = [tab["title"] for tab in list_sheet_tabs(sheets_service, spreadsheet_id)]
+    except Exception:
+        titles = []
+    message = "The range is not A1 notation or names a tab this spreadsheet does not have."
+    if titles:
+        listed = ", ".join(titles[:MAX_LISTED_TABS])
+        if len(titles) > MAX_LISTED_TABS:
+            listed += f" and {len(titles) - MAX_LISTED_TABS} more"
+        message += f" Tabs: {listed}. Example range: {_a1_tab(titles[0])}!A1:Z20."
+    return SheetsClientError(
+        "invalid_range",
+        message,
+        outcome_state="unchanged",
+        phase=phase,
+        mutation_may_have_occurred=False,
+        retry_safe=True,
+        retry_automatic=False,
+        retry_action="correct_arguments",
+    )
 
 
 def mutation_failure(
@@ -920,29 +1135,72 @@ def copy_spreadsheet(
     }
 
 
+# A search adds at most this many titles that hold only most of the words.
+MAX_PARTIAL_TITLE_HITS = 5
+
+
+def _search_words(query: str) -> list[str]:
+    """Words of a search phrase; punctuation-only tokens are dropped."""
+    words = [word for word in query.split() if any(char.isalnum() for char in word)]
+    return words or [query.strip()]
+
+
+def _list_spreadsheets(
+    drive_service, words: list[str], page_size: int, *, every_word: bool = True
+) -> list[dict]:
+    """Non-trashed spreadsheets whose titles hold every (or any) word, newest first."""
+    clauses = [
+        "name contains '{}'".format(word.replace("\\", "\\\\").replace("'", "\\'"))
+        for word in words
+    ]
+    matching = " and ".join(clauses) if every_word else f"({' or '.join(clauses)})"
+    results = (
+        drive_service.files()
+        .list(
+            q=f"{matching} and mimeType = '{GOOGLE_SHEET_MIME}' and trashed = false",
+            supportsAllDrives=True,
+            includeItemsFromAllDrives=True,
+            fields="files(id, name, modifiedTime, webViewLink)",
+            orderBy="modifiedTime desc",
+            pageSize=page_size,
+        )
+        .execute()
+    )
+    return results.get("files", [])
+
+
+def _partial_title_hits(drive_service, words: list[str], seen: set[str]) -> list[dict]:
+    """Spreadsheets whose titles hold most of the words: best match, then newest."""
+    needed = max(2, (len(words) + 1) // 2)
+    if needed >= len(words):
+        return []
+    lowered = [word.lower() for word in words]
+    scored = []
+    for item in _list_spreadsheets(drive_service, words, 100, every_word=False):
+        title = item.get("name", "").lower()
+        count = sum(word in title for word in lowered)
+        if count >= needed and item.get("id") not in seen:
+            scored.append((count, item))
+    # Stable sort keeps Drive's newest-first order among equal counts.
+    scored.sort(key=lambda pair: -pair[0])
+    return [item for _count, item in scored[:MAX_PARTIAL_TITLE_HITS]]
+
+
 def search_spreadsheets(
     drive_service,
     query: str,
     limit: int = 10,
 ) -> list[dict]:
-    """Search Google Drive for spreadsheets by name."""
-    escaped_query = query.replace("\\", "\\\\").replace("'", "\\'")
-    search_query = (
-        f"name contains '{escaped_query}' and "
-        f"mimeType = '{GOOGLE_SHEET_MIME}' and "
-        "trashed = false"
-    )
-    results = (
-        drive_service.files()
-        .list(
-            q=search_query,
-            supportsAllDrives=True,
-            includeItemsFromAllDrives=True,
-            fields="files(id, name, modifiedTime, webViewLink)",
-            pageSize=limit,
-        )
-        .execute()
-    )
+    """Search spreadsheet titles for the words of `query`, in any order.
+
+    Titles holding every word come first, newest first. When there are fewer
+    than `limit`, up to five titles holding most of the words follow.
+    """
+    words = _search_words(query)
+    hits = list(_list_spreadsheets(drive_service, words, limit))
+    if len(hits) < limit:
+        seen = {item.get("id") for item in hits}
+        hits += _partial_title_hits(drive_service, words, seen)[: limit - len(hits)]
     return [
         {
             "spreadsheet": item.get("id", ""),
@@ -950,8 +1208,24 @@ def search_spreadsheets(
             "url": item.get("webViewLink", ""),
             "modified_at": item.get("modifiedTime"),
         }
-        for item in results.get("files", [])
+        for item in hits
     ]
+
+
+def accounts_with_matches(query: str, accounts: list[str]) -> list[str]:
+    """Accounts where the same search finds at least one spreadsheet.
+
+    Only whether something matches is used; no result from another account is
+    returned. An account that cannot be searched is left out.
+    """
+    found = []
+    for email in accounts:
+        try:
+            if search_spreadsheets(authenticate(email), query, limit=1):
+                found.append(email)
+        except Exception:
+            continue
+    return found
 
 
 def clear_sheet_range(sheets_service, spreadsheet_id: str, range_a1: str) -> dict:
@@ -1007,8 +1281,17 @@ def _range_recovery(
     }
 
 
-def recalculate_sheet_range(sheets_service, spreadsheet_id: str, range_a1: str) -> dict:
-    """Request recalculation while preserving and verifying formula cells."""
+def recalculate_sheet_range(
+    sheets_service,
+    spreadsheet_id: str,
+    range_a1: str,
+    *,
+    on_read_error: Callable[[Exception], None] | None = None,
+) -> dict:
+    """Request recalculation while preserving and verifying formula cells.
+
+    `on_read_error` may raise a more specific error for a failed formula read.
+    """
     try:
         snapshot = read_sheet_range(
             sheets_service,
@@ -1019,6 +1302,8 @@ def recalculate_sheet_range(sheets_service, spreadsheet_id: str, range_a1: str) 
     except Exception as exc:
         if isinstance(exc, SheetsClientError):
             raise
+        if on_read_error is not None:
+            on_read_error(exc)
         raise SheetsClientError(
             "recalculation_read_failed",
             "The formula range could not be read before recalculation.",

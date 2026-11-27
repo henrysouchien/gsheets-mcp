@@ -8,6 +8,7 @@ import logging
 import re
 import uuid
 from dataclasses import dataclass
+from functools import partial
 from typing import Any, Callable
 
 import anyio
@@ -16,10 +17,14 @@ from mcp.server.lowlevel import NotificationOptions, Server
 from mcp.server.stdio import stdio_server
 from pydantic import BaseModel, TypeAdapter, ValidationError
 
-from . import CONTRACT_VERSION, __version__, sheets_client
+from . import CONTRACT_VERSIONS, __version__, sheets_client
 from .contracts import (
     ERROR_MODELS,
     INPUT_MODELS,
+    LOCAL_ERROR_MODELS,
+    LOCAL_INPUT_MODELS,
+    LOCAL_RESULT_ADAPTERS,
+    LOCAL_SUCCESS_MODELS,
     RESULT_ADAPTERS,
     ErrorEnvelope,
     OperationOutcome,
@@ -36,6 +41,62 @@ _SAFE_FIELD_RE = re.compile(r"[^A-Za-z0-9_.\[\]-]+")
 _DUMMY_SPREADSHEET = "1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789"
 _MAX_VALIDATION_ISSUES = 20
 _MAX_VALIDATION_PATH_LENGTH = 256
+_LOCAL_ACCOUNT_NOTE = (
+    ' Optional "account" is the email of the signed-in Google account to act '
+    "on (the default account when omitted); the result names the account used."
+)
+# Local-only description text. The shared descriptions below are broker 1.0
+# wire text and must not change; local mode rewords or extends them here.
+_LOCAL_REWORDINGS = {
+    "gsheets_write_range": (
+        "This is destructive and approval-gated by the gateway; inspect the target first.",
+        "This is destructive, and nothing in local mode asks the user to approve it: "
+        "confirm with the user before overwriting data, and inspect the target first.",
+    ),
+    "gsheets_clear_range": (
+        "This is destructive and approval-gated; read the target first.",
+        "This is destructive, and nothing in local mode asks the user to approve it: "
+        "confirm with the user before clearing data, and read the target first.",
+    ),
+}
+_LOCAL_TOOL_NOTES = {
+    "gsheets_read_range": (
+        ' A range without a tab, such as "A1:Z20", reads the first tab; list tabs '
+        "only to read another tab."
+    ),
+    "gsheets_search_spreadsheets": (
+        " Title words match in any order. When fewer than limit titles hold every "
+        "word, up to five titles holding most of the words follow. When nothing "
+        "matches, other_accounts_with_matches names the signed-in accounts where "
+        "the same search finds spreadsheets."
+    ),
+}
+_LOCAL_SPREADSHEET_SOURCE = (
+    " Get spreadsheet from gsheets_search_spreadsheets results[n].spreadsheet, "
+    "from drive-mcp gdrive_search, or from a pasted docs.google.com or "
+    "drive.google.com link."
+)
+# Plausible tool names whose closest spelling is not the tool meant.
+_LOCAL_TOOL_SYNONYMS = {
+    "gsheets_search": "gsheets_search_spreadsheets",
+    "gsheets_get_values": "gsheets_read_range",
+    "gsheets_values": "gsheets_read_range",
+}
+
+
+def _local_description(
+    name: str, description: str, input_model: type[StrictModel]
+) -> str:
+    """A tool's local-mode description: shared text plus local guidance."""
+    if name in _LOCAL_REWORDINGS:
+        shared, local = _LOCAL_REWORDINGS[name]
+        if shared not in description:
+            raise ValueError(f"{name}: shared description no longer holds {shared!r}")
+        description = description.replace(shared, local)
+    description += _LOCAL_TOOL_NOTES.get(name, "")
+    if "spreadsheet" in input_model.model_fields:
+        description += _LOCAL_SPREADSHEET_SOURCE
+    return description + _LOCAL_ACCOUNT_NOTE
 
 
 @dataclass(frozen=True)
@@ -52,6 +113,9 @@ class ToolSpec:
     example_arguments: StrictModel
     annotations: types.ToolAnnotations
     mutation_class: str
+    contract_version: str
+    # Local mode only: the success object that also names the account used.
+    success_model: type[StrictModel] | None
 
     def definition(self) -> types.Tool:
         # Serialization mode requires defaulted discriminator fields that are
@@ -77,7 +141,7 @@ class ToolSpec:
             outputSchema=output_schema,
             annotations=self.annotations,
             _meta={
-                "gsheets/contractVersion": CONTRACT_VERSION,
+                "gsheets/contractVersion": self.contract_version,
                 "gsheets/mutationClass": self.mutation_class,
             },
         )
@@ -103,7 +167,8 @@ def _annotations(
     )
 
 
-def _spec(
+def _build_spec(
+    mode: str,
     name: str,
     *,
     title: str,
@@ -114,14 +179,17 @@ def _spec(
     idempotent: bool,
     mutation_class: str,
 ) -> ToolSpec:
-    input_model = INPUT_MODELS[name]
+    local = mode == "local"
+    input_model = (LOCAL_INPUT_MODELS if local else INPUT_MODELS)[name]
     return ToolSpec(
         name=name,
         title=title,
-        description=description,
+        description=(
+            _local_description(name, description, input_model) if local else description
+        ),
         input_model=input_model,
-        result_adapter=RESULT_ADAPTERS[name],
-        error_model=ERROR_MODELS[name],
+        result_adapter=(LOCAL_RESULT_ADAPTERS if local else RESULT_ADAPTERS)[name],
+        error_model=(LOCAL_ERROR_MODELS if local else ERROR_MODELS)[name],
         handler=HANDLERS[name],
         example_arguments=input_model.model_validate(example),
         annotations=_annotations(
@@ -131,11 +199,17 @@ def _spec(
             idempotent=idempotent,
         ),
         mutation_class=mutation_class,
+        contract_version=CONTRACT_VERSIONS[mode],
+        success_model=LOCAL_SUCCESS_MODELS[name] if local else None,
     )
 
 
-def all_tool_specs() -> tuple[ToolSpec, ...]:
-    """Return every tool in stable display order without loading credentials."""
+def all_tool_specs(mode: str = "local") -> tuple[ToolSpec, ...]:
+    """Return every tool of a mode's contract in stable display order.
+
+    Loads no credentials. Broker mode advertises the subset `tool_specs` keeps.
+    """
+    _spec = partial(_build_spec, mode)
     return (
         _spec(
             "gsheets_list_tabs",
@@ -309,7 +383,7 @@ def tool_specs(mode: str | None = None) -> tuple[ToolSpec, ...]:
             "invalid_configuration",
             "GSHEETS_TOKEN_MODE must be either 'local' or 'broker'.",
         )
-    specs = all_tool_specs()
+    specs = all_tool_specs(selected_mode)
     if selected_mode == "broker":
         specs = tuple(
             spec for spec in specs if spec.name != "gsheets_search_spreadsheets"
@@ -324,7 +398,7 @@ def capabilities(mode: str | None = None) -> dict[str, Any]:
     return {
         "package": "gsheets-mcp",
         "package_version": __version__,
-        "contract_version": CONTRACT_VERSION,
+        "contract_version": CONTRACT_VERSIONS[selected_mode],
         "mode": selected_mode,
         "tool_count": len(specs),
         "tools": [
@@ -337,9 +411,8 @@ def capabilities(mode: str | None = None) -> dict[str, Any]:
                 "default": "local",
             },
             "local": {
-                "GOOGLE_CREDENTIALS_FILE": "optional path override",
-                "GOOGLE_TOKEN_FILE": "optional path override",
-                "GSHEETS_HEADLESS": "set to 1 to disable interactive consent",
+                "GOOGLE_ACCOUNTS_DIR": "optional override of the shared sign-in store (~/.config/google-accounts)",
+                "GOOGLE_DEFAULT_ACCOUNT": "optional email overriding the store's default account",
             },
             "broker": {
                 "GSHEETS_BROKER_URL": "required at call time",
@@ -362,7 +435,58 @@ def _safe_path(location: tuple[Any, ...]) -> str:
     return ("".join(parts) or "arguments")[:_MAX_VALIDATION_PATH_LENGTH]
 
 
-def _validation_issue(error: dict[str, Any]) -> ValidationIssue:
+def _account_choice_message() -> str:
+    """How to name an account, with the signed-in choices (no aliases)."""
+    message = (
+        "Use the email of a signed-in Google account, or omit account for the "
+        "default account."
+    )
+    try:
+        choices = sheets_client.account_choices()
+    except Exception:
+        choices = ""
+    if choices:
+        message += f" Signed-in accounts: {choices}."
+    return message + " Names such as personal, work or all are not accepted."
+
+
+def _local_issue_message(error: dict[str, Any], path: str, code: str) -> str | None:
+    """Local mode names the allowed values or bounds; it never repeats the input."""
+    error_type = str(error.get("type") or "")
+    context = error.get("ctx") or {}
+    if path == "account" and code in {"invalid_value", "invalid_type"}:
+        return _account_choice_message()
+    if error_type == "literal_error":
+        return f"Use one of {context['expected']}."
+    bounds = {
+        "greater_than_equal": ("ge", "at least"),
+        "less_than_equal": ("le", "at most"),
+        "greater_than": ("gt", "greater than"),
+        "less_than": ("lt", "less than"),
+    }
+    if error_type in bounds:
+        key, words = bounds[error_type]
+        return f"Use a number {words} {context[key]}."
+    if error_type == "string_too_short":
+        return "Use a non-empty value." if context.get("min_length") == 1 else (
+            f"Use at least {context['min_length']} characters."
+        )
+    if error_type == "string_too_long":
+        return f"Use at most {context['max_length']} characters."
+    if error_type in {"too_short", "too_long"}:
+        limit = context.get("min_length" if error_type == "too_short" else "max_length")
+        items = "item" if limit == 1 else "items"
+        words = "at least" if error_type == "too_short" else "at most"
+        return f"Provide {words} {limit} {items}."
+    if error_type == "string_pattern_mismatch":
+        return "Use a value that is not blank."
+    if error_type == "value_error" and context.get("error") is not None:
+        reason = str(context["error"])
+        return reason[:1].upper() + reason[1:] + "."
+    return None
+
+
+def _validation_issue(error: dict[str, Any], *, local: bool = False) -> ValidationIssue:
     error_type = str(error.get("type") or "")
     if error_type == "extra_forbidden":
         code = "unknown_field"
@@ -376,20 +500,20 @@ def _validation_issue(error: dict[str, Any]) -> ValidationIssue:
     else:
         code = "invalid_value"
         message = "Use a value allowed by the tool schema."
-    return ValidationIssue(
-        path=_safe_path(tuple(error.get("loc") or ())),
-        code=code,
-        message=message,
-    )
+    path = _safe_path(tuple(error.get("loc") or ()))
+    if local:
+        message = _local_issue_message(error, path, code) or message
+    return ValidationIssue(path=path, code=code, message=message)
 
 
 def _validation_error(spec: ToolSpec, error: ValidationError) -> ErrorEnvelope:
+    local = spec.success_model is not None
     issues = [
-        _validation_issue(item)
+        _validation_issue(item, local=local)
         for item in error.errors(
             include_input=False,
             include_url=False,
-            include_context=False,
+            include_context=local,
         )[:_MAX_VALIDATION_ISSUES]
     ]
     allowed_fields = list(spec.input_model.model_fields)
@@ -551,6 +675,8 @@ def _unknown_tool_result(
     name: str,
     available: tuple[str, ...],
     unavailable: tuple[str, ...] = (),
+    *,
+    local: bool = False,
 ) -> types.CallToolResult:
     safe_name = _SAFE_FIELD_RE.sub("_", name)[:80] or "unknown"
     # The v1 cutover deliberately does not recognize retired namespaces. Only
@@ -566,8 +692,23 @@ def _unknown_tool_result(
         if safe_name.startswith("gsheets_")
         else []
     )
+    if local and safe_name in _LOCAL_TOOL_SYNONYMS:
+        match = [_LOCAL_TOOL_SYNONYMS[safe_name]]
     message = "Unknown Google Sheets tool."
-    if match:
+    retry_action = "choose_advertised_tool"
+    if local and safe_name.startswith("gsheets_") and "account" in safe_name:
+        message += (
+            " There is no account tool: pass account=<email> to any gsheets_* "
+            "tool, or omit it for the default account."
+        )
+        try:
+            choices = sheets_client.account_choices()
+        except Exception:
+            choices = ""
+        if choices:
+            message += f" Signed-in accounts: {choices}."
+        retry_action = "use_account_argument"
+    elif match:
         if match[0] in unavailable:
             message += (
                 f" The closest canonical tool, {match[0]}, is unavailable in this mode."
@@ -588,7 +729,7 @@ def _unknown_tool_result(
             "retry": {
                 "safe": True,
                 "automatic": False,
-                "action": "choose_advertised_tool",
+                "action": retry_action,
                 "retry_after_seconds": None,
             },
             "validation": None,
@@ -605,22 +746,57 @@ def _unknown_tool_result(
     )
 
 
+def _local_success(
+    spec: ToolSpec, arguments: StrictModel, payload: BaseModel
+) -> BaseModel:
+    """Name the account a local-mode call acted on in its success object."""
+    account = sheets_client.resolve_account(getattr(arguments, "account", None))
+    extra: dict[str, Any] = {"account": account}
+    fields = spec.success_model.model_fields
+    if "other_accounts" in fields:
+        extra["other_accounts"] = sheets_client.other_accounts(account)
+    if "other_accounts_with_matches" in fields:
+        # Only an empty search looks elsewhere, and only for whether it matches.
+        extra["other_accounts_with_matches"] = (
+            sheets_client.accounts_with_matches(payload.query, extra["other_accounts"])
+            if payload.count == 0
+            else []
+        )
+    return spec.success_model(**payload.model_dump(), **extra)
+
+
 def create_server(mode: str | None = None) -> Server:
     """Create one immutable mode-specific MCP server."""
     selected_mode = sheets_client.token_mode() if mode is None else mode
     specs = tool_specs(selected_mode)
     by_name = {spec.name: spec for spec in specs}
     unavailable_by_name = {
-        spec.name: spec for spec in all_tool_specs() if spec.name not in by_name
+        spec.name: spec
+        for spec in all_tool_specs(selected_mode)
+        if spec.name not in by_name
     }
-    server = Server(
-        "gsheets-mcp",
-        version=__version__,
-        instructions=(
-            "Strict Google Sheets tools. Pass spreadsheet IDs or docs.google.com URLs; "
-            "use range for A1 notation. Results and errors are direct typed objects."
-        ),
+    instructions = (
+        "Strict Google Sheets tools. Pass spreadsheet IDs or docs.google.com URLs; "
+        "use range for A1 notation. Results and errors are direct typed objects."
     )
+    if selected_mode == "local":
+        if sheets_client.signed_in_accounts():
+            signed_in = (
+                " Signed-in Google accounts: " + sheets_client.account_choices() + "."
+            )
+        else:
+            signed_in = " No Google account is signed in yet. " + (
+                sheets_client.LOGIN_HINT.format(email="<email>")
+            )
+        instructions += (
+            " Use these gsheets_* tools when a task needs the user's Google "
+            "Sheets; other Sheets connectors may reach only one account."
+            + signed_in
+            + " Every tool takes an optional account email and uses the default "
+            "otherwise; a spreadsheet that is in another signed-in account is "
+            "reported with the account to use."
+        )
+    server = Server("gsheets-mcp", version=__version__, instructions=instructions)
 
     @server.list_tools()
     async def list_tools() -> list[types.Tool]:
@@ -651,6 +827,7 @@ def create_server(mode: str | None = None) -> Server:
                 name,
                 tuple(by_name),
                 tuple(unavailable_by_name),
+                local=selected_mode == "local",
             )
         try:
             validated_arguments = spec.input_model.model_validate(arguments)
@@ -658,6 +835,10 @@ def create_server(mode: str | None = None) -> Server:
             return _call_result(spec, _validation_error(spec, exc), is_error=True)
         try:
             payload = await anyio.to_thread.run_sync(spec.handler, validated_arguments)
+            if spec.success_model is not None:
+                payload = await anyio.to_thread.run_sync(
+                    _local_success, spec, validated_arguments, payload
+                )
         except Exception as exc:
             return _call_result(spec, _application_error(spec, exc), is_error=True)
         try:
@@ -670,7 +851,8 @@ def create_server(mode: str | None = None) -> Server:
 
 async def run_stdio(mode: str | None = None) -> None:
     """Run the strict server over stdio."""
-    server = create_server(mode)
+    selected_mode = sheets_client.token_mode() if mode is None else mode
+    server = create_server(selected_mode)
     async with stdio_server() as (read_stream, write_stream):
         await server.run(
             read_stream,
@@ -678,7 +860,7 @@ async def run_stdio(mode: str | None = None) -> None:
             server.create_initialization_options(
                 notification_options=NotificationOptions(),
                 experimental_capabilities={
-                    "gsheets": {"contract_version": CONTRACT_VERSION},
+                    "gsheets": {"contract_version": CONTRACT_VERSIONS[selected_mode]},
                 },
             ),
         )

@@ -28,9 +28,29 @@ from .contracts import (
 )
 
 
-def _sheets_service():
+def _account(arguments: StrictModel) -> str | None:
+    """Account a local-mode call named; broker inputs have no such field."""
+    return getattr(arguments, "account", None)
+
+
+def _is_local(arguments: StrictModel) -> bool:
+    """Local contract 1.1 inputs carry `account`; broker 1.0 inputs do not."""
+    return "account" in type(arguments).model_fields
+
+
+def _raise_if_range_rejected(
+    arguments: StrictModel, service, spreadsheet_id: str, error: Exception, phase: str
+) -> None:
+    """In local mode, explain a refused range with the spreadsheet's tabs."""
+    if _is_local(arguments) and sheets_client.is_range_rejection(error):
+        raise sheets_client.invalid_range_error(
+            service, spreadsheet_id, phase=phase
+        ) from None
+
+
+def _sheets_service(account: str | None = None):
     try:
-        return sheets_client.get_sheets_service()
+        return sheets_client.get_sheets_service(account)
     except sheets_client.SheetsClientError:
         raise
     except Exception:
@@ -46,15 +66,30 @@ def _sheets_service():
         ) from None
 
 
-def _resolved_sheets(spreadsheet: str):
-    spreadsheet_id = sheets_client.parse_spreadsheet_reference(spreadsheet)
-    service = _sheets_service()
-    spreadsheet_id, title = sheets_client.resolve_spreadsheet(service, spreadsheet_id)
+def _resolved_sheets(arguments: StrictModel):
+    account = _account(arguments)
+    spreadsheet_id = sheets_client.parse_spreadsheet_reference(
+        arguments.spreadsheet, local=_is_local(arguments)
+    )
+    service = _sheets_service(account)
+    try:
+        spreadsheet_id, title = sheets_client.resolve_spreadsheet(
+            service, spreadsheet_id
+        )
+    except sheets_client.SheetsClientError as error:
+        if (
+            error.code in {"spreadsheet_not_found", "google_api_forbidden"}
+            and not sheets_client.is_broker_mode()
+        ):
+            sheets_client.raise_if_in_other_account(spreadsheet_id, account)
+            if _is_local(arguments):
+                raise sheets_client.not_visible_error(error, account) from None
+        raise
     return service, spreadsheet_id, title
 
 
 def list_tabs(arguments: ListTabsInput) -> ListTabsSuccess:
-    service, spreadsheet_id, title = _resolved_sheets(arguments.spreadsheet)
+    service, spreadsheet_id, title = _resolved_sheets(arguments)
     return ListTabsSuccess(
         spreadsheet=spreadsheet_id,
         title=title,
@@ -63,14 +98,18 @@ def list_tabs(arguments: ListTabsInput) -> ListTabsSuccess:
 
 
 def read_range(arguments: ReadRangeInput) -> ReadRangeSuccess:
-    service, spreadsheet_id, _title = _resolved_sheets(arguments.spreadsheet)
-    values = sheets_client.read_sheet_range(
-        service,
-        spreadsheet_id,
-        arguments.range,
-        value_render_option=arguments.value_render_option,
-        date_time_render_option=arguments.date_time_render_option,
-    )
+    service, spreadsheet_id, _title = _resolved_sheets(arguments)
+    try:
+        values = sheets_client.read_sheet_range(
+            service,
+            spreadsheet_id,
+            arguments.range,
+            value_render_option=arguments.value_render_option,
+            date_time_render_option=arguments.date_time_render_option,
+        )
+    except Exception as exc:
+        _raise_if_range_rejected(arguments, service, spreadsheet_id, exc, "read_range")
+        raise
     return ReadRangeSuccess(
         spreadsheet=spreadsheet_id,
         range=arguments.range,
@@ -81,7 +120,7 @@ def read_range(arguments: ReadRangeInput) -> ReadRangeSuccess:
 
 
 def write_range(arguments: WriteRangeInput) -> WriteRangeSuccess:
-    service, spreadsheet_id, _title = _resolved_sheets(arguments.spreadsheet)
+    service, spreadsheet_id, _title = _resolved_sheets(arguments)
     try:
         result = sheets_client.update_sheet_range(
             service,
@@ -93,6 +132,7 @@ def write_range(arguments: WriteRangeInput) -> WriteRangeSuccess:
     except Exception as exc:
         if isinstance(exc, sheets_client.SheetsClientError):
             raise
+        _raise_if_range_rejected(arguments, service, spreadsheet_id, exc, "write_range")
         raise sheets_client.mutation_failure(
             exc,
             phase="write_range",
@@ -106,7 +146,7 @@ def write_range(arguments: WriteRangeInput) -> WriteRangeSuccess:
 
 
 def append_rows(arguments: AppendRowsInput) -> AppendRowsSuccess:
-    service, spreadsheet_id, _title = _resolved_sheets(arguments.spreadsheet)
+    service, spreadsheet_id, _title = _resolved_sheets(arguments)
     try:
         result = sheets_client.append_sheet_rows(
             service,
@@ -119,6 +159,7 @@ def append_rows(arguments: AppendRowsInput) -> AppendRowsSuccess:
     except Exception as exc:
         if isinstance(exc, sheets_client.SheetsClientError):
             raise
+        _raise_if_range_rejected(arguments, service, spreadsheet_id, exc, "append_rows")
         raise sheets_client.mutation_failure(
             exc,
             phase="append_rows",
@@ -132,7 +173,7 @@ def append_rows(arguments: AppendRowsInput) -> AppendRowsSuccess:
 
 
 def create_spreadsheet(arguments: CreateSpreadsheetInput) -> CreateSpreadsheetSuccess:
-    service = _sheets_service()
+    service = _sheets_service(_account(arguments))
     try:
         result = sheets_client.create_spreadsheet(service, arguments.title)
     except Exception as exc:
@@ -158,7 +199,7 @@ def create_spreadsheet(arguments: CreateSpreadsheetInput) -> CreateSpreadsheetSu
 
 
 def copy_spreadsheet(arguments: CopySpreadsheetInput) -> CopySpreadsheetSuccess:
-    service, source_spreadsheet_id, _title = _resolved_sheets(arguments.spreadsheet)
+    service, source_spreadsheet_id, _title = _resolved_sheets(arguments)
     result = sheets_client.copy_spreadsheet(
         service,
         source_spreadsheet_id,
@@ -182,7 +223,7 @@ def search_spreadsheets(
             retry_automatic=False,
             retry_action="use_spreadsheet_id_or_url",
         )
-    drive_service = sheets_client.authenticate()
+    drive_service = sheets_client.authenticate(_account(arguments))
     results = sheets_client.search_spreadsheets(
         drive_service,
         query=arguments.query,
@@ -196,7 +237,7 @@ def search_spreadsheets(
 
 
 def clear_range(arguments: ClearRangeInput) -> ClearRangeSuccess:
-    service, spreadsheet_id, _title = _resolved_sheets(arguments.spreadsheet)
+    service, spreadsheet_id, _title = _resolved_sheets(arguments)
     try:
         result = sheets_client.clear_sheet_range(
             service,
@@ -206,6 +247,7 @@ def clear_range(arguments: ClearRangeInput) -> ClearRangeSuccess:
     except Exception as exc:
         if isinstance(exc, sheets_client.SheetsClientError):
             raise
+        _raise_if_range_rejected(arguments, service, spreadsheet_id, exc, "clear_range")
         raise sheets_client.mutation_failure(
             exc,
             phase="clear_range",
@@ -218,11 +260,14 @@ def clear_range(arguments: ClearRangeInput) -> ClearRangeSuccess:
 
 
 def recalculate_range(arguments: RecalculateRangeInput) -> RecalculateRangeSuccess:
-    service, spreadsheet_id, _title = _resolved_sheets(arguments.spreadsheet)
+    service, spreadsheet_id, _title = _resolved_sheets(arguments)
     result = sheets_client.recalculate_sheet_range(
         service,
         spreadsheet_id,
         arguments.range,
+        on_read_error=lambda exc: _raise_if_range_rejected(
+            arguments, service, spreadsheet_id, exc, "read_formulas"
+        ),
     )
     return RecalculateRangeSuccess(
         spreadsheet=spreadsheet_id,

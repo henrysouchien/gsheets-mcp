@@ -8,10 +8,13 @@ import sys
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
+from unittest.mock import MagicMock
 
 import anyio
+import httplib2
 import jsonschema
 import pytest
+from googleapiclient.errors import HttpError
 from mcp import ClientSession, types
 from mcp.client.stdio import StdioServerParameters, stdio_client
 from pydantic import TypeAdapter
@@ -123,7 +126,9 @@ def test_discovery_exposes_only_canonical_strict_input_schemas() -> None:
         schema = tool.inputSchema
         assert schema["type"] == "object"
         assert schema["additionalProperties"] is False
-        assert set(schema["properties"]) == EXPECTED_INPUT_FIELDS[tool.name]
+        assert set(schema["properties"]) == EXPECTED_INPUT_FIELDS[tool.name] | {
+            "account"
+        }
         assert tool.outputSchema is not None
         assert tool.outputSchema["type"] == "object"
         assert tool.annotations is not None
@@ -133,7 +138,7 @@ def test_discovery_exposes_only_canonical_strict_input_schemas() -> None:
             tool.annotations.idempotentHint,
             tool.annotations.openWorldHint,
         ) == EXPECTED_ANNOTATIONS[tool.name]
-        assert tool.meta["gsheets/contractVersion"] == "1.0"
+        assert tool.meta["gsheets/contractVersion"] == "1.1"
 
     write = next(tool for tool in tools if tool.name == "gsheets_write_range")
     assert "spreadsheet_id" not in write.inputSchema["properties"]
@@ -168,6 +173,7 @@ def test_output_schema_requires_wire_discriminators_and_operation() -> None:
     success = {
         "status": "ok",
         "operation": "gsheets_list_tabs",
+        "account": "main@example.com",
         "spreadsheet": SPREADSHEET_ID,
         "title": "Operating Comps",
         "tabs": [],
@@ -299,6 +305,7 @@ def test_success_is_direct_structured_content_and_not_json_inside_json(
     assert result.structuredContent == {
         "status": "ok",
         "operation": "gsheets_list_tabs",
+        "account": "main@example.com",
         "spreadsheet": SPREADSHEET_ID,
         "title": "Operating Comps",
         "tabs": [
@@ -353,7 +360,7 @@ def test_unknown_fields_fail_before_dispatch_without_echoing_input(
         "mutation_may_have_occurred": False,
     }
     validation = payload["error"]["validation"]
-    assert validation["allowed_fields"] == ["spreadsheet"]
+    assert validation["allowed_fields"] == ["spreadsheet", "account"]
     assert validation["required_fields"] == ["spreadsheet"]
     assert validation["issues"] == [
         {
@@ -714,3 +721,343 @@ anyio.run(server.run_stdio, "broker")
         ],
     }
     assert json.loads(result.content[0].text) == result.structuredContent
+
+
+def _metadata_service(*, found: bool) -> MagicMock:
+    service = MagicMock()
+    request = service.spreadsheets.return_value.get.return_value
+    if found:
+        request.execute.return_value = {
+            "spreadsheetId": SPREADSHEET_ID,
+            "properties": {"title": "Operating Comps"},
+            "sheets": [],
+        }
+    else:
+        request.execute.side_effect = HttpError(
+            httplib2.Response({"status": "404"}), b"{}"
+        )
+    return service
+
+
+def test_local_call_acts_on_the_named_account_and_reports_it(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    requested: list[str | None] = []
+
+    def fake_service(account=None):
+        requested.append(account)
+        return _metadata_service(found=True)
+
+    monkeypatch.setattr(sheets_client, "get_sheets_service", fake_service)
+
+    result = _call_tool(
+        server_module.create_server("local"),
+        "gsheets_list_tabs",
+        {"spreadsheet": SPREADSHEET_ID, "account": "SECOND@example.com"},
+    )
+
+    assert result.isError is False
+    assert requested == ["SECOND@example.com"]
+    assert result.structuredContent["account"] == "second@example.com"
+
+
+def test_spreadsheet_in_the_other_account_is_reported_not_crossed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        sheets_client,
+        "get_sheets_service",
+        lambda account=None: _metadata_service(found=account == "second@example.com"),
+    )
+
+    result = _call_tool(
+        server_module.create_server("local"),
+        "gsheets_read_range",
+        {"spreadsheet": SPREADSHEET_ID, "range": "Comps!A1:B2"},
+    )
+
+    error = result.structuredContent["error"]
+    assert result.isError is True
+    assert error["code"] == "spreadsheet_in_other_account"
+    assert "it is in second@example.com" in error["message"]
+    assert error["outcome"]["state"] == "not_started"
+    assert error["retry"]["action"] == "retry_with_other_account"
+
+
+def test_unknown_account_names_the_signed_in_ones_without_echoing_input() -> None:
+    result = _call_tool(
+        server_module.create_server("local"),
+        "gsheets_list_tabs",
+        {"spreadsheet": SPREADSHEET_ID, "account": "stranger@example.com"},
+    )
+
+    error = result.structuredContent["error"]
+    assert result.isError is True
+    assert error["code"] == "account_not_signed_in"
+    assert "main@example.com, second@example.com" in error["message"]
+    assert "stranger" not in json.dumps(result.structuredContent)
+
+
+def test_local_search_names_the_accounts_it_did_not_cover(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(sheets_client, "authenticate", lambda account=None: MagicMock())
+    monkeypatch.setattr(sheets_client, "search_spreadsheets", lambda *_a, **_k: [])
+
+    result = _call_tool(
+        server_module.create_server("local"),
+        "gsheets_search_spreadsheets",
+        {"query": "Comps"},
+    )
+
+    assert result.isError is False
+    assert result.structuredContent["account"] == "main@example.com"
+    assert result.structuredContent["other_accounts"] == ["second@example.com"]
+
+
+def test_broker_contract_is_unchanged_by_local_accounts() -> None:
+    server = server_module.create_server("broker")
+
+    for tool in _list_tools(server):
+        assert set(tool.inputSchema["properties"]) == EXPECTED_INPUT_FIELDS[tool.name]
+        assert tool.meta["gsheets/contractVersion"] == "1.0"
+        assert "account" not in json.dumps(tool.outputSchema)
+
+    result = _call_tool(
+        server,
+        "gsheets_list_tabs",
+        {"spreadsheet": SPREADSHEET_ID, "account": "main@example.com"},
+    )
+    assert result.structuredContent["error"]["validation"]["issues"] == [
+        {"path": "account", "code": "unknown_field", "message": "Remove this field."}
+    ]
+
+
+# ---------------------------------------------------------------------------
+# Local mode (contract 1.1): replies that tell the agent what to do next.
+# ---------------------------------------------------------------------------
+
+
+def _tabbed_service(*titles: str) -> MagicMock:
+    """A spreadsheet with these tabs whose value calls reject the range."""
+    service = MagicMock()
+    service.spreadsheets.return_value.get.return_value.execute.return_value = {
+        "spreadsheetId": SPREADSHEET_ID,
+        "properties": {"title": "Operating Comps"},
+        "sheets": [
+            {"properties": {"sheetId": index, "title": title, "index": index}}
+            for index, title in enumerate(titles)
+        ],
+    }
+    rejected = HttpError(
+        httplib2.Response({"status": "400"}),
+        b'{"error": {"code": 400, "message": "Unable to parse range: Data!A1"}}',
+    )
+    values = service.spreadsheets.return_value.values.return_value
+    values.get.return_value.execute.side_effect = rejected
+    values.update.return_value.execute.side_effect = rejected
+    return service
+
+
+@pytest.mark.parametrize(
+    ("tool", "arguments", "state"),
+    [
+        ("gsheets_read_range", {"range": "Data!A1"}, "unchanged"),
+        ("gsheets_write_range", {"range": "Data!A1", "values": [["x"]]}, "unchanged"),
+    ],
+)
+def test_local_range_on_a_missing_tab_names_the_tabs(
+    monkeypatch: pytest.MonkeyPatch, tool: str, arguments: dict, state: str
+) -> None:
+    monkeypatch.setattr(
+        sheets_client,
+        "get_sheets_service",
+        lambda account=None: _tabbed_service("Comps", "Q1 Plan"),
+    )
+
+    result = _call_tool(
+        server_module.create_server("local"),
+        tool,
+        {"spreadsheet": SPREADSHEET_ID, **arguments},
+    )
+
+    error = result.structuredContent["error"]
+    assert error["code"] == "invalid_range"
+    assert "Tabs: Comps, Q1 Plan. Example range: Comps!A1:Z20." in error["message"]
+    assert "Data" not in error["message"]
+    assert error["outcome"] == {
+        "state": state,
+        "phase": tool.removeprefix("gsheets_"),
+        "mutation_may_have_occurred": False,
+    }
+    assert error["retry"]["action"] == "correct_arguments"
+    assert error["retry"]["safe"] is True
+
+
+def test_local_account_that_is_not_an_email_lists_the_signed_in_ones() -> None:
+    result = _call_tool(
+        server_module.create_server("local"),
+        "gsheets_list_tabs",
+        {"spreadsheet": SPREADSHEET_ID, "account": "my-work-account"},
+    )
+
+    [issue] = result.structuredContent["error"]["validation"]["issues"]
+    assert issue["path"] == "account"
+    assert (
+        "Signed-in accounts: main@example.com (default), second@example.com."
+        in issue["message"]
+    )
+    assert "my-work-account" not in json.dumps(result.structuredContent)
+
+
+def test_local_argument_errors_name_the_allowed_values() -> None:
+    server = server_module.create_server("local")
+
+    render = _call_tool(
+        server,
+        "gsheets_read_range",
+        {"spreadsheet": SPREADSHEET_ID, "range": "A1", "value_render_option": "formula"},
+    )
+    limit = _call_tool(
+        server, "gsheets_search_spreadsheets", {"query": "comps", "limit": 500}
+    )
+
+    [render_issue] = render.structuredContent["error"]["validation"]["issues"]
+    [limit_issue] = limit.structuredContent["error"]["validation"]["issues"]
+    assert render_issue["message"] == (
+        "Use one of 'FORMATTED_VALUE', 'UNFORMATTED_VALUE' or 'FORMULA'."
+    )
+    assert limit_issue["message"] == "Use a number at most 100."
+
+
+def test_local_spreadsheet_no_account_can_see_names_the_accounts_checked(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        sheets_client,
+        "get_sheets_service",
+        lambda account=None: _metadata_service(found=False),
+    )
+
+    result = _call_tool(
+        server_module.create_server("local"),
+        "gsheets_list_tabs",
+        {"spreadsheet": SPREADSHEET_ID},
+    )
+
+    error = result.structuredContent["error"]
+    assert error["code"] == "spreadsheet_not_found"
+    assert "visible to main@example.com or to second@example.com" in error["message"]
+    assert "gsheets_search_spreadsheets" in error["message"]
+
+
+def test_local_drive_links_resolve_and_docs_links_point_elsewhere(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        sheets_client,
+        "get_sheets_service",
+        lambda account=None: _metadata_service(found=True),
+    )
+    server = server_module.create_server("local")
+
+    drive = _call_tool(
+        server,
+        "gsheets_list_tabs",
+        {"spreadsheet": f"drive.google.com/file/d/{SPREADSHEET_ID}/view"},
+    )
+    docs = _call_tool(
+        server,
+        "gsheets_list_tabs",
+        {"spreadsheet": f"https://docs.google.com/document/d/{SPREADSHEET_ID}/edit"},
+    )
+
+    assert drive.structuredContent["spreadsheet"] == SPREADSHEET_ID
+    assert docs.structuredContent["error"]["code"] == "invalid_spreadsheet_reference"
+    assert "gdrive_read_file" in docs.structuredContent["error"]["message"]
+
+
+def test_local_unknown_tool_names_teach_accounts_and_intended_tools() -> None:
+    server = server_module.create_server("local")
+
+    accounts = _call_tool(server, "gsheets_list_accounts", {})
+    values = _call_tool(server, "gsheets_get_values", {})
+    search = _call_tool(server, "gsheets_search", {})
+
+    error = accounts.structuredContent["error"]
+    assert "There is no account tool" in error["message"]
+    assert "main@example.com (default), second@example.com" in error["message"]
+    assert error["retry"]["action"] == "use_account_argument"
+    assert values.structuredContent["error"]["message"].endswith(
+        "Did you mean gsheets_read_range?"
+    )
+    assert search.structuredContent["error"]["message"].endswith(
+        "Did you mean gsheets_search_spreadsheets?"
+    )
+
+
+def test_empty_search_names_the_other_accounts_that_have_matches(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(sheets_client, "authenticate", lambda account=None: account)
+
+    def search(drive_service, query, limit=10):
+        if drive_service == "second@example.com":
+            return [{"spreadsheet": SPREADSHEET_ID, "title": "Comps", "url": "u"}]
+        return []
+
+    monkeypatch.setattr(sheets_client, "search_spreadsheets", search)
+    server = server_module.create_server("local")
+
+    empty = _call_tool(server, "gsheets_search_spreadsheets", {"query": "Comps"})
+    found = _call_tool(
+        server,
+        "gsheets_search_spreadsheets",
+        {"query": "Comps", "account": "second@example.com"},
+    )
+
+    assert empty.structuredContent["results"] == []
+    assert empty.structuredContent["other_accounts_with_matches"] == [
+        "second@example.com"
+    ]
+    assert found.structuredContent["count"] == 1
+    assert found.structuredContent["other_accounts_with_matches"] == []
+
+
+def test_local_descriptions_fit_local_mode() -> None:
+    local = {tool.name: tool.description for tool in _list_tools(server_module.create_server("local"))}
+
+    for name in ("gsheets_write_range", "gsheets_clear_range"):
+        assert "approval-gated" not in local[name]
+        assert "confirm with the user" in local[name]
+    assert "reads the first tab" in local["gsheets_read_range"]
+    assert "gsheets_search_spreadsheets results[n].spreadsheet" in local["gsheets_list_tabs"]
+    assert "other_accounts_with_matches" in local["gsheets_search_spreadsheets"]
+
+
+def test_sign_in_problems_name_the_account_and_the_login_command(
+    sign_in_store: Path,
+) -> None:
+    token = json.loads((sign_in_store / "main@example.com.json").read_text())
+    token["scopes"] = [sheets_client.DRIVE_SCOPES[0]]
+    (sign_in_store / "main@example.com.json").write_text(json.dumps(token))
+
+    result = _call_tool(
+        server_module.create_server("local"),
+        "gsheets_list_tabs",
+        {"spreadsheet": SPREADSHEET_ID},
+    )
+
+    error = result.structuredContent["error"]
+    assert error["code"] == "local_consent_incomplete"
+    assert "main@example.com has not granted" in error["message"]
+    assert "google_accounts login main@example.com" in error["message"]
+
+    for path in sign_in_store.iterdir():
+        path.unlink()
+    server = server_module.create_server("local")
+    missing = _call_tool(server, "gsheets_list_tabs", {"spreadsheet": SPREADSHEET_ID})
+
+    assert missing.structuredContent["error"]["code"] == "local_credentials_missing"
+    assert "google_accounts login <email>" in missing.structuredContent["error"]["message"]
+    assert "No Google account is signed in yet" in server.instructions

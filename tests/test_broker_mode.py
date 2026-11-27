@@ -221,10 +221,7 @@ def test_broker_tool_call_never_reads_or_writes_local_oauth_files(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path,
 ) -> None:
-    token_path = tmp_path / "token.pickle"
-    credentials_path = tmp_path / "drive_credentials.json"
-    monkeypatch.setattr(sheets_client, "TOKEN_FILE", token_path)
-    monkeypatch.setattr(sheets_client, "CREDENTIALS_FILE", credentials_path)
+    monkeypatch.setattr(sheets_client, "ACCOUNTS_DIR", tmp_path)
     monkeypatch.setattr(
         sheets_client.urllib_request,
         "urlopen",
@@ -246,8 +243,6 @@ def test_broker_tool_call_never_reads_or_writes_local_oauth_files(
 
     assert result.status == "ok"
     assert result.spreadsheet == "new-spreadsheet-id"
-    assert not token_path.exists()
-    assert not credentials_path.exists()
     assert list(tmp_path.iterdir()) == []
 
 
@@ -374,14 +369,14 @@ def test_copy_401_retries_only_the_inflight_google_request(
     assert len(refreshes) == 1
 
 
-def test_broker_mode_never_enters_interactive_consent(
+def test_broker_mode_never_uses_local_sign_ins(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(
         sheets_client,
-        "_run_installed_app_flow",
-        lambda: (_ for _ in ()).throw(
-            AssertionError("broker mode must never launch browser consent")
+        "_local_credentials",
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(
+            AssertionError("broker mode must never read the local sign-in store")
         ),
     )
     monkeypatch.setattr(

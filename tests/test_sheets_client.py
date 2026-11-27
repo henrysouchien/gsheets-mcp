@@ -563,3 +563,33 @@ def test_mutation_failure_distinguishes_rejected_from_uncertain() -> None:
     assert rejected_error.details["retry_safe"] is True
     assert uncertain_error.details["outcome_state"] == "uncertain"
     assert uncertain_error.details["retry_safe"] is False
+
+
+def test_search_matches_words_in_any_order_then_titles_holding_most_of_them() -> None:
+    queries: list[dict] = []
+    partial = [
+        {"id": "a" * 25, "name": "Newsletter-ideas"},
+        {"id": "b" * 25, "name": "Investment-newsletters"},
+        {"id": "c" * 25, "name": "Investment plan"},
+    ]
+
+    def list_files(**kwargs):
+        queries.append(kwargs)
+        files = partial if " or " in kwargs["q"] else []
+        return SimpleNamespace(execute=lambda: {"files": files})
+
+    drive_service = MagicMock()
+    drive_service.files.return_value.list.side_effect = list_files
+
+    result = sheets_client.search_spreadsheets(
+        drive_service, query="Henry's Investment newsletters", limit=10
+    )
+
+    assert [item["title"] for item in result] == ["Investment-newsletters"]
+    every_word, any_word = (call["q"] for call in queries)
+    assert every_word.startswith(
+        "name contains 'Henry\\'s' and name contains 'Investment' "
+        "and name contains 'newsletters' and "
+    )
+    assert any_word.startswith("(name contains 'Henry\\'s' or ")
+    assert all(call["orderBy"] == "modifiedTime desc" for call in queries)

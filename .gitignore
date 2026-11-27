@@ -6,6 +6,6 @@ __pycache__/
 dist/
 build/
 
-# Auth credentials (never commit)
-drive_credentials.json
-token.pickle
+# Local audit pass with live probe output; keep out of the public repo
+agent_ergonomics_audit/audit/pass_3_local_1.1/
+agent_ergonomics_audit/tools/pass3_live_probe.py
