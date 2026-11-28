@@ -789,8 +789,7 @@ def create_server(mode: str | None = None) -> Server:
                 sheets_client.LOGIN_HINT.format(email="<email>")
             )
         instructions += (
-            " Use these gsheets_* tools when a task needs the user's Google "
-            "Sheets; other Sheets connectors may reach only one account."
+            " Call these tools only when the user's request is about Google Sheets."
             + signed_in
             + " Every tool takes an optional account email and uses the default "
             "otherwise; a spreadsheet that is in another signed-in account is "
